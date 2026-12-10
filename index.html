@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plano de ação PES | Rede São Roque</title>
+<meta name="claude:search" content="Painel interativo do plano de ação do Programa de Excelência Shell (PES) de uma rede de postos: seis postos, 14 ações, responsáveis e pontos em jogo. A pessoa marca as ações realizadas, filtra por posto, frente e responsável e vê os pontos de cada posto. Visual noturno de pista de posto, com colunas 3D, visores de bomba de combustível e gráficos de barras. Também chamado de dashboard, painel de metas ou checklist de plano de ação.">
+<meta name="theme-color" content="#0B1828">
+<meta name="robots" content="noindex, nofollow">
+<script>document.documentElement.classList.add("js");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Three.js via import map (módulos ES direto da CDN) -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+
+<style>
+/* =====================================================================
+   1. TOKENS
+   ===================================================================== */
+:root{
+  --noite:#0B1828; --noite2:#0E1C2E; --vidro:#13243A; --vidro2:#182C45; --fio:#25394F; --fio2:#33495F;
+  --luz:#EAF0F6; --nevoa:#9DB0C3; --apagado:#71869C;
+  --amarelo:#FBCE07; --vermelho:#DD1D21; --lcd:#07111D;
+  --lub:#338CED; --sb:#B89400; --img:#C06BE0; --vdc:#00A888; --vp:#E5484D;
+  --ok:#3FBF7F; --fora:#3B4F66;
+  --vidro-a:rgba(17,33,54,.58);
+  --borda-luz:linear-gradient(140deg,rgba(251,206,7,.38),rgba(255,255,255,.07) 28%,rgba(255,255,255,.02) 68%,rgba(221,29,33,.28));
+  --r-painel:14px; --r-chip:6px;
+  --hachura:repeating-linear-gradient(45deg,var(--amarelo) 0 2px,rgba(251,206,7,.12) 2px 5px);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --nav-h:58px;
+}
+*{box-sizing:border-box}
+html{background:var(--noite);color:var(--luz);-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Jost,Futura,"Avenir Next","Century Gothic",system-ui,sans-serif;font-size:16px;line-height:1.5;font-weight:400;background:var(--noite);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+a{color:inherit}
+::selection{background:var(--amarelo);color:var(--noite)}
+:focus-visible{outline:2px solid var(--amarelo);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:var(--noite)}
+::-webkit-scrollbar-thumb{background:var(--fio2);border-radius:10px;border:2px solid var(--noite)}
+
+/* Revelação segura: se o GSAP não carregar, o conteúdo aparece sozinho */
+.js:not(.pronto) [data-intro]{opacity:0;animation:aparecer .6s 2.4s forwards}
+@keyframes aparecer{to{opacity:1}}
+
+/* =====================================================================
+   2. CAMADAS FIXAS: cena 3D, rótulos, grão, luz da cobertura, cursor
+   ===================================================================== */
+#cena{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;pointer-events:none}
+.sem3d #cena{display:none}
+.sem3d body{background:radial-gradient(90% 60% at 70% 30%,rgba(251,206,7,.12),transparent 60%),radial-gradient(70% 50% at 10% 90%,rgba(51,140,237,.12),transparent 60%),var(--noite)}
+.luz-cobertura{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 60% at 50% -8%,rgba(251,206,7,.14),rgba(251,206,7,0) 60%)}
+#rotulos3d{position:fixed;inset:0;z-index:1;pointer-events:none}
+.rot3d{position:absolute;left:0;top:0;transform:translate3d(-999px,-999px,0);display:flex;flex-direction:column;align-items:center;gap:1px;white-space:nowrap;transition:opacity .3s;will-change:transform}
+.rot3d b{font-weight:500;font-size:13px;color:var(--luz);text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.rot3d span{font-size:20px;font-weight:600;color:var(--amarelo);font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(251,206,7,.45);line-height:1.1}
+.rot3d::after{content:"";width:1px;height:16px;background:linear-gradient(var(--amarelo),transparent);margin-top:3px;opacity:.7}
+.rot3d i{font-style:normal}
+.rot3d .curto{display:none}
+.rot3d.realce b{color:var(--amarelo)}
+.rot3d.realce span{transform:scale(1.15)}
+.rot650{position:absolute;left:0;top:0;transform:translate3d(-999px,-999px,0);font-size:13px;font-weight:500;color:#FF8487;white-space:nowrap;padding:3px 8px;border:1px solid rgba(221,29,33,.6);border-radius:20px;background:rgba(40,8,10,.55);backdrop-filter:blur(6px)}
+.grao{position:fixed;inset:-60%;z-index:90;pointer-events:none;opacity:.06;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grao 1.2s steps(6) infinite}
+@keyframes grao{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-2%)}60%{transform:translate(-2%,-4%)}80%{transform:translate(4%,2%)}100%{transform:translate(0,0)}}
+
+.cursor{position:fixed;left:0;top:0;z-index:100;pointer-events:none;display:none}
+.cursor-custom .cursor{display:block}
+.cursor-custom,.cursor-custom *{cursor:none!important}
+.cursor-ponto,.cursor-anel{position:fixed;left:0;top:0;border-radius:50%;will-change:transform}
+.cursor-ponto{width:6px;height:6px;background:var(--amarelo)}
+.cursor-anel{width:38px;height:38px;border:1.5px solid rgba(234,240,246,.55);mix-blend-mode:difference;transition:width .35s var(--ease-out),height .35s var(--ease-out),background .35s,border-color .35s}
+.cursor-ativo .cursor-anel{width:64px;height:64px;background:rgba(251,206,7,.12);border-color:var(--amarelo)}
+.cursor-rotulo{position:fixed;left:0;top:0;font-size:12px;font-weight:500;color:var(--noite);background:var(--amarelo);padding:4px 10px;border-radius:20px;opacity:0;transform:translate(18px,18px) scale(.8);transition:opacity .25s,transform .35s var(--ease-out);white-space:nowrap}
+.sobre-torre .cursor-rotulo{opacity:1;transform:translate(18px,18px) scale(1)}
+.sobre-torre .cursor-anel{width:80px;height:80px;border-color:var(--amarelo)}
+
+/* =====================================================================
+   3. NAVEGAÇÃO (faixa da cobertura Shell)
+   ===================================================================== */
+.cobertura{position:fixed;top:0;left:0;right:0;z-index:50;height:var(--nav-h);background:var(--amarelo);color:var(--noite);transition:height .5s var(--ease-out),box-shadow .5s}
+.cobertura::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:5px;background:var(--vermelho)}
+.nav-progresso{position:absolute;left:0;right:0;bottom:-5px;height:5px;background:#FFE36B;transform-origin:left;transform:scaleX(0);z-index:1;mix-blend-mode:screen}
+.compacta .cobertura{height:46px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.cobertura .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;height:100%}
+.marca{font-weight:600;font-size:20px;letter-spacing:.01em;text-decoration:none;white-space:nowrap}
+.nav-links{display:flex;gap:4px}
+.nav-links a{position:relative;text-decoration:none;font-size:14px;font-weight:500;padding:6px 12px;border-radius:20px;display:inline-block;transition:background .3s}
+.nav-links a:hover{background:rgba(11,24,40,.1)}
+.nav-links a.ativo{background:var(--noite);color:var(--amarelo)}
+.programa{font-size:14px;font-weight:500;white-space:nowrap}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+
+/* Conteúdo rola por cima da cena */
+#smooth-wrapper{position:relative;z-index:2}
+#smooth-content{will-change:transform}
+
+/* =====================================================================
+   4. ABERTURA
+   ===================================================================== */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--nav-h) + 48px) 0 40px}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,24,40,.92) 0%,rgba(11,24,40,.55) 42%,rgba(11,24,40,0) 70%);pointer-events:none}
+.hero .wrap{position:relative;width:100%}
+.hero-copia{max-width:640px}
+h1{font-size:clamp(54px,7.4vw,118px);line-height:.94;font-weight:500;letter-spacing:-.03em;margin:0 0 28px}
+h1 .linha{display:block}
+.lead{font-size:clamp(18px,1.55vw,21px);line-height:1.55;color:var(--luz);max-width:33em;margin:0 0 16px;font-weight:300}
+.lead strong{font-weight:500}
+.fonte-curta{color:var(--nevoa);font-size:14px;margin:0}
+
+/* Visores da bomba */
+.bomba{margin-top:44px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:980px;position:relative}
+.visor{position:relative;display:flex;flex-direction:column;gap:12px;justify-content:space-between;
+  background:linear-gradient(180deg,rgba(7,17,29,.86),rgba(7,17,29,.7)) padding-box,linear-gradient(160deg,rgba(251,206,7,.45),rgba(255,255,255,.06) 40%,rgba(255,255,255,.03)) border-box;
+  border:1px solid transparent;border-radius:12px;padding:16px 18px 18px;backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);overflow:hidden}
+.visor::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+.visor-rotulo{font-size:15px;font-weight:500;line-height:1.25}
+.visor-rotulo small{display:block;font-size:13px;font-weight:400;color:var(--nevoa);margin-top:2px}
+.seg7{height:54px;width:auto;display:block;filter:drop-shadow(0 0 8px rgba(251,206,7,.5))}
+.seg7 .on{fill:var(--amarelo)}
+.seg7 .off{fill:rgba(251,206,7,.07)}
+.visor-num{display:flex;align-items:baseline;gap:10px}
+.visor-num .depois{font-size:15px;color:var(--nevoa);white-space:nowrap}
+.visor.alerta .seg7 .on{fill:#FF5A5E}
+.visor.alerta .seg7{filter:drop-shadow(0 0 8px rgba(255,90,94,.55))}
+.visor.alerta .seg7 .off{fill:rgba(255,90,94,.07)}
+.visor.ligado .seg7{animation:ligar .7s steps(1) 1}
+@keyframes ligar{0%{opacity:.2}12%{opacity:1}22%{opacity:.35}34%{opacity:1}46%{opacity:.6}58%{opacity:1}}
+.visor.pulso{animation:pulso-visor .8s var(--ease-out)}
+@keyframes pulso-visor{0%{box-shadow:0 0 0 0 rgba(251,206,7,.55)}100%{box-shadow:0 0 0 18px rgba(251,206,7,0)}}
+
+.rolar-dica{display:flex;align-items:center;gap:14px;margin-top:40px;color:var(--nevoa);font-size:14px}
+.rolar-linha{width:1px;height:46px;background:rgba(255,255,255,.15);position:relative;overflow:hidden}
+.rolar-linha::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:var(--amarelo);animation:gota 1.8s var(--ease-out) infinite}
+@keyframes gota{to{top:100%}}
+
+/* =====================================================================
+   5. HISTÓRIA EM 3D (seção fixada na rolagem)
+   ===================================================================== */
+.historia{position:relative;min-height:100vh;min-height:100svh}
+.historia .wrap{min-height:100vh;display:flex;align-items:center;padding-top:80px;padding-bottom:80px}
+.movimento .historia .wrap{height:100vh;height:100svh;min-height:0;padding-top:0;padding-bottom:0}
+.passos{list-style:none;margin:0;padding:0;position:relative;width:min(440px,100%)}
+.passo{background:var(--vidro-a) padding-box,var(--borda-luz) border-box;border:1px solid transparent;border-radius:var(--r-painel);padding:26px 28px;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);margin-bottom:16px}
+.movimento .passo{position:absolute;left:0;top:50%;transform:translateY(-50%);margin:0;width:100%;opacity:0;visibility:hidden}
+.movimento .passos{height:300px}
+.passo-n{font-size:13px;color:var(--nevoa);display:block;margin-bottom:10px}
+.passo-titulo{font-size:clamp(26px,2.6vw,36px);line-height:1.1;font-weight:500;letter-spacing:-.015em;margin:0 0 12px}
+.passo-texto{color:var(--nevoa);margin:0;font-size:16px}
+.historia-barra{position:absolute;right:32px;top:50%;transform:translateY(-50%);width:2px;height:180px;background:rgba(255,255,255,.1);border-radius:2px;display:none}
+.movimento .historia-barra{display:block}
+.historia-barra span{position:absolute;inset:0;background:var(--amarelo);transform-origin:top;transform:scaleY(0);border-radius:2px;box-shadow:0 0 12px rgba(251,206,7,.6)}
+.dica-clique{font-size:13px;color:var(--apagado);margin-top:12px}
+
+/* =====================================================================
+   6. PAINÉIS DE VIDRO
+   ===================================================================== */
+main.wrap{position:relative;padding-top:24px}
+section{margin:0 0 28px}
+.painel{position:relative;background:var(--vidro-a) padding-box,var(--borda-luz) border-box;border:1px solid transparent;border-radius:var(--r-painel);padding:32px;
+  backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);isolation:isolate}
+/* luz que segue o cursor */
+.painel::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .5s;
+  background:radial-gradient(520px circle at var(--mx,50%) var(--my,0%),rgba(251,206,7,.075),transparent 45%)}
+.painel:hover::before{opacity:1}
+/* linha de varredura quando o painel "acende" */
+.painel::after{content:"";position:absolute;left:24px;right:24px;top:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--amarelo),transparent);transform:scaleX(0);opacity:0;pointer-events:none}
+.painel.aceso::after{animation:varrer 1.4s var(--ease-out) forwards}
+@keyframes varrer{0%{transform:scaleX(0);opacity:1}60%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+
+h2{font-size:clamp(26px,2.4vw,32px);line-height:1.15;font-weight:500;margin:0 0 8px;letter-spacing:-.015em}
+h3{font-size:19px;font-weight:500;margin:0 0 4px}
+.desc{color:var(--nevoa);margin:0 0 24px;max-width:46em}
+.dupla{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-bottom:28px}
+.dupla.matriz-larga{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.dupla section{margin:0}
+.cab{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+
+.botao{position:relative;overflow:hidden;background:rgba(255,255,255,.03);border:1px solid var(--fio2);border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;color:var(--luz);transition:border-color .3s,background .3s}
+.botao:hover{border-color:var(--nevoa);background:rgba(255,255,255,.06)}
+.botao.primario{background:var(--amarelo);border-color:var(--amarelo);color:var(--noite);font-weight:500}
+.botao.primario::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);transition:left .7s var(--ease-out)}
+.botao.primario:hover::after{left:130%}
+
+/* Legenda */
+.legenda{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--nevoa);margin:0 0 18px;padding:0;list-style:none}
+.legenda li{display:flex;align-items:center;gap:8px}
+.amostra{width:14px;height:14px;border-radius:3px;flex:none}
+.am-hoje{background:var(--amarelo);box-shadow:0 0 10px rgba(251,206,7,.5)}
+.am-plano{background:var(--hachura);outline:1px solid rgba(251,206,7,.6);outline-offset:-1px}
+.am-fora{background:var(--fora)}
+.bolinha{width:10px;height:10px;border-radius:50%;flex:none}
+
+/* Pontos por posto */
+.pl-cab,.pl-row{display:grid;grid-template-columns:170px minmax(0,1fr) 64px 92px 60px;gap:16px;align-items:center}
+.pl-cab{font-size:13px;color:var(--nevoa);padding:0 12px 8px}
+.pl-cab span:nth-child(n+3){text-align:right}
+.pl-row{width:100%;background:transparent;border:1px solid transparent;border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer;transition:background .35s,border-color .35s,transform .45s var(--ease-out)}
+.pl-row:hover{background:rgba(255,255,255,.045);transform:translateX(4px)}
+.pl-row.is-sel{background:rgba(251,206,7,.06);border-color:rgba(251,206,7,.35)}
+.pl-nome{font-weight:500;line-height:1.2}
+.pl-nome small{display:block;font-weight:400;color:var(--nevoa);font-size:13px}
+.pl-num{text-align:right;font-variant-numeric:tabular-nums;font-size:17px}
+.pl-num.forte{font-weight:600}
+.pl-fora{color:var(--nevoa)}
+.pista{position:relative;height:24px}
+.barra{position:absolute;inset:0;border-radius:0 5px 5px 0;overflow:hidden;background:rgba(255,255,255,.03)}
+.seg{position:absolute;top:0;bottom:0;transform-origin:left center}
+.seg+.seg{border-left:2px solid rgba(11,24,40,.9)}
+.s-hoje{background:linear-gradient(180deg,#FFE04D,var(--amarelo) 55%,#E2B800)}
+.s-plano{background:var(--hachura);background-size:7px 7px}
+.pl-row:hover .s-plano{animation:listras .8s linear infinite}
+@keyframes listras{to{background-position:14px 0}}
+.s-fora{background:var(--fora)}
+.pl-row:hover .s-hoje{box-shadow:0 0 18px rgba(251,206,7,.55)}
+.l650{position:absolute;top:-7px;bottom:-7px;width:2px;background:var(--vermelho);left:65%;margin-left:-1px;pointer-events:none;box-shadow:0 0 10px rgba(221,29,33,.8);transform-origin:center}
+.eixo{display:grid;grid-template-columns:170px minmax(0,1fr) 64px 92px 60px;gap:16px;padding:6px 12px 0;font-size:12px;color:var(--apagado)}
+.eixo-escala{position:relative;height:18px;font-variant-numeric:tabular-nums}
+.eixo-escala span{position:absolute;transform:translateX(-50%)}
+.eixo-escala span:first-child{transform:none}
+.eixo-escala span:last-child{transform:translateX(-100%)}
+.eixo-escala .m650{color:#FF7376;font-weight:500}
+.total-linha{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px;padding-top:22px;border-top:1px solid var(--fio)}
+.cifra{font-size:clamp(34px,3.4vw,46px);font-weight:500;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cifra-rot{color:var(--nevoa);font-size:14px;margin-top:6px;max-width:22em}
+
+/* Detalhe do posto */
+.detalhe{margin-top:24px;border-top:1px solid var(--fio);padding-top:24px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px}
+.comp{display:grid;grid-template-columns:120px minmax(0,1fr) 88px;gap:12px;align-items:center;padding:6px 0;font-size:15px;border-radius:6px}
+.comp-pista{position:relative;height:14px}
+.comp-trilho{position:absolute;top:0;bottom:0;left:0;border-radius:0 4px 4px 0;overflow:hidden;display:flex}
+.comp-trilho span{height:100%;transform-origin:left center}
+.comp-trilho span+span{border-left:2px solid rgba(11,24,40,.9)}
+.comp-val{text-align:right;font-variant-numeric:tabular-nums;color:var(--nevoa);font-size:14px;white-space:nowrap}
+.comp-val b{color:var(--luz);font-weight:500}
+.pilar-rot{font-size:13px;color:var(--apagado);margin:12px 0 2px}
+.pilar-rot:first-child{margin-top:0}
+.fatos{list-style:none;margin:0;padding:0;font-size:15px}
+.fatos li{padding:10px 0;border-bottom:1px solid var(--fio);display:grid;grid-template-columns:130px 1fr;gap:12px}
+.fatos li span:first-child{color:var(--nevoa)}
+.acoes-mini{margin:16px 0 0;padding:0;list-style:none}
+.acoes-mini li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:15px}
+
+/* Matriz */
+.matriz{display:grid;grid-template-columns:136px repeat(5,minmax(0,1fr));gap:5px;font-size:14px}
+.mz-cab{color:var(--nevoa);font-size:13px;padding:0 4px 8px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:5px;line-height:1.2;overflow-wrap:anywhere}
+.mz-cab .curto,.so-movel{display:none}
+.mz-posto{padding:8px 6px;font-weight:500;display:flex;align-items:center}
+.mz-cel{min-height:48px;border-radius:8px;background:rgba(255,255,255,.025);border:1px solid transparent;display:flex;align-items:center;gap:5px;padding:8px;flex-wrap:wrap;transition:background .3s,border-color .3s,transform .4s var(--ease-out)}
+button.mz-cel{cursor:pointer;background:rgba(255,255,255,.055)}
+button.mz-cel:hover{border-color:var(--fio2);background:rgba(255,255,255,.09);transform:translateY(-2px)}
+button.mz-cel.ativo{border-color:var(--amarelo);box-shadow:0 0 0 3px rgba(251,206,7,.12)}
+.mz-vazio::after{content:"";width:4px;height:4px;border-radius:50%;background:var(--fio2);margin:auto}
+.quad{width:14px;height:14px;border-radius:3px;border:2px solid currentColor;flex:none;transition:background .3s,box-shadow .3s}
+.quad.feito{background:currentColor;box-shadow:0 0 10px currentColor}
+
+/* Responsáveis */
+.resp{display:grid;grid-template-columns:96px minmax(0,1fr) 88px;gap:14px;align-items:center;width:100%;padding:9px 8px;background:transparent;border:1px solid transparent;border-radius:10px;text-align:left;cursor:pointer;transition:background .3s,border-color .3s}
+.resp:hover{background:rgba(255,255,255,.045)}
+.resp.ativo{border-color:var(--amarelo)}
+.resp-nome{font-weight:500}
+.resp-barra{display:flex;gap:2px;height:22px}
+.resp-barra span{height:100%;border:2px solid currentColor;border-radius:4px;flex:none;transform-origin:left center}
+.resp-barra span.feito{background:currentColor;box-shadow:0 0 12px currentColor}
+.resp-barra span:not(.feito){background:color-mix(in srgb,currentColor 18%,transparent)}
+.resp-n{text-align:right;color:var(--nevoa);font-size:14px;font-variant-numeric:tabular-nums}
+.nota{font-size:13px;color:var(--apagado);margin:14px 0 0}
+
+/* Quadro de ações */
+.filtros{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end;margin:0 0 18px}
+.filtro{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--nevoa)}
+select{appearance:none;background:rgba(24,44,69,.8) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239DB0C3' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid var(--fio2);border-radius:999px;color:var(--luz);font:inherit;font-size:15px;padding:8px 36px 8px 16px;min-width:150px;transition:border-color .3s}
+select:hover{border-color:var(--nevoa)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--fio2);background:rgba(255,255,255,.02);border-radius:999px;padding:7px 13px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;color:var(--luz);transition:background .3s,color .3s,border-color .3s,transform .3s var(--ease-out)}
+.chip:hover{border-color:var(--nevoa);transform:translateY(-1px)}
+.chip[aria-pressed="true"]{background:var(--luz);color:var(--noite);border-color:var(--luz)}
+.contagem{font-size:14px;color:var(--nevoa);margin:0 0 10px}
+.lista{list-style:none;margin:0;padding:0;border-top:1px solid var(--fio)}
+.acao{border-bottom:1px solid var(--fio);transition:background .3s}
+.acao:hover{background:rgba(255,255,255,.025)}
+.acao-linha{display:grid;grid-template-columns:40px minmax(0,1fr) 150px 140px 92px 92px 34px;gap:14px;align-items:center;padding:13px 6px}
+.marcar{position:relative;width:30px;height:30px;border-radius:50%;border:2px solid var(--fio2);background:transparent;cursor:pointer;display:grid;place-items:center;padding:0;transition:border-color .3s,background .3s,transform .3s var(--ease-out)}
+.marcar:hover{border-color:var(--nevoa);transform:scale(1.08)}
+.marcar svg{width:16px;height:16px;opacity:0;transform:scale(.4);transition:opacity .25s,transform .45s var(--ease-out)}
+.marcar[aria-pressed="true"]{background:var(--ok);border-color:var(--ok)}
+.marcar[aria-pressed="true"] svg{opacity:1;transform:scale(1)}
+.marcar.pulso::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--ok);animation:onda .7s var(--ease-out) forwards}
+@keyframes onda{from{transform:scale(1);opacity:1}to{transform:scale(2.4);opacity:0}}
+.acao-texto{line-height:1.35}
+.acao-texto small{display:block;color:var(--nevoa);font-size:13px;margin-bottom:2px}
+.acao-texto span{transition:color .3s}
+.acao.feita .acao-texto span{color:var(--nevoa);text-decoration:line-through;text-decoration-color:rgba(157,176,195,.5)}
+.tag{display:inline-flex;align-items:center;gap:7px;font-size:14px}
+.resp-txt{font-size:14px}
+.pts{text-align:right;font-variant-numeric:tabular-nums;font-size:15px}
+.pts small{display:block;color:var(--nevoa);font-size:12px}
+.prazo{font-size:14px;color:var(--nevoa)}
+.prazo.urgente{color:#FF7376;font-weight:500}
+.abrir{width:30px;height:30px;border:1px solid transparent;border-radius:50%;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0;color:var(--nevoa);transition:border-color .3s}
+.abrir:hover{border-color:var(--fio2)}
+.abrir svg{transition:transform .45s var(--ease-out)}
+.abrir[aria-expanded="true"] svg{transform:rotate(180deg)}
+.acao-extra{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;padding:4px 6px 18px 60px;font-size:15px}
+.acao-extra[hidden]{display:none}
+.acao-extra p{margin:0 0 8px}
+.rot{color:var(--nevoa);font-size:13px;display:block;margin-bottom:3px}
+.original{font-size:14px;color:var(--nevoa);background:rgba(0,0,0,.22);border-radius:8px;padding:8px 10px}
+.vazio-lista{padding:28px 4px;color:var(--nevoa)}
+.rodape-lista{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.estado-salvo{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--nevoa);margin:14px 0 0;max-width:60em}
+.estado-salvo::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);flex:none;margin-top:5px}
+.estado-salvo.alerta{color:#FF8A8D}
+.estado-salvo.espera::before{background:var(--amarelo);box-shadow:0 0 8px var(--amarelo);animation:piscar 1s ease-in-out infinite}
+@keyframes piscar{50%{opacity:.25}}
+.marcar[aria-disabled="true"]{opacity:.4;cursor:not-allowed}
+.quem-marca{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(5,12,22,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.quem-marca[hidden]{display:none}
+.quem-caixa{width:min(440px,100%);background:var(--vidro2);border:1px solid var(--fio2);border-radius:var(--r-painel);padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.quem-caixa .chips{margin:4px 0 16px}
+.quem-outro input{background:rgba(11,24,40,.7);border:1px solid var(--fio2);border-radius:999px;color:var(--luz);font:inherit;font-size:16px;padding:9px 16px;margin-top:2px}
+.botao.perigo{border-color:#FF5A5E;color:#FF8A8D;background:rgba(255,90,94,.08)}
+.estado-salvo.alerta::before{background:#FF5A5E;box-shadow:0 0 8px #FF5A5E}
+
+/* Lubrificantes */
+.lub-cab,.lub-row{display:grid;grid-template-columns:140px minmax(0,1fr) 84px 84px;gap:14px;align-items:center}
+.lub-cab{font-size:13px;color:var(--nevoa);padding-bottom:6px}
+.lub-cab span:nth-child(n+3){text-align:right}
+.lub-row{padding:8px 0;font-size:15px}
+.lub-pista{position:relative;height:18px}
+.lub-pista span{position:absolute;top:0;bottom:0;left:0;border-radius:0 5px 5px 0;transform-origin:left center}
+.lub-dez{background:color-mix(in srgb,var(--lub) 26%,transparent)}
+.lub-meta{background:linear-gradient(90deg,#1F6FD1,var(--lub));box-shadow:0 0 14px rgba(51,140,237,.45)}
+.lub-row .num{text-align:right;font-variant-numeric:tabular-nums}
+.lub-row.soma{border-top:1px solid var(--fio);margin-top:6px;padding-top:12px;font-weight:500}
+.lub-row.fechado .num:nth-child(3),.lub-row .num.ok{color:#6FE0A6;font-weight:500}
+.mudou{margin:-10px 0 22px;padding:10px 14px;border-left:3px solid var(--amarelo);background:rgba(251,206,7,.06);border-radius:0 8px 8px 0;font-size:15px;color:var(--luz);max-width:60em}
+.mudou strong{font-weight:500}
+.am-lub{background:var(--lub)}
+.am-lubdez{background:color-mix(in srgb,var(--lub) 26%,transparent)}
+
+/* Shell Box */
+.trilha{position:relative;margin-top:6px}
+.trilha-linha{position:absolute;left:7px;top:8px;bottom:22px;width:2px;background:var(--sb);transform-origin:top;box-shadow:0 0 10px rgba(184,148,0,.7);z-index:1}
+.etapa{position:relative;padding:0 0 16px 34px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:start}
+.etapa::before{content:"";position:absolute;top:4px;bottom:-4px;left:7px;width:2px;background:var(--fio2)}
+.etapa:last-child::before{display:none}
+.etapa-no{position:absolute;top:3px;left:0;width:16px;height:16px;border-radius:50%;background:var(--vidro);border:2px solid var(--fio2);z-index:2}
+.etapa.tem .etapa-no{border-color:var(--sb);background:var(--sb);box-shadow:0 0 0 4px rgba(184,148,0,.15)}
+.etapa-nome{font-size:14px;color:var(--nevoa);line-height:1.3}
+.etapa-nome b{display:block;color:var(--luz);font-weight:500}
+.etapa-postos{display:flex;flex-wrap:wrap;gap:8px}
+.sbposto{border-left:3px solid var(--sb);background:rgba(184,148,0,.09);border-radius:0 6px 6px 0;padding:5px 10px 5px 9px;font-size:14px;line-height:1.3;transition:background .3s,transform .4s var(--ease-out)}
+.sbposto:hover{background:rgba(184,148,0,.16);transform:translateX(3px)}
+.sbposto small{display:block;color:var(--nevoa);font-size:12px}
+
+/* Fora do plano */
+.fora-lista{list-style:none;margin:0;padding:0}
+.fora-item{display:grid;grid-template-columns:170px 210px minmax(0,1fr) 70px;gap:14px;align-items:center;padding:12px 6px;border-bottom:1px solid var(--fio);font-size:15px;border-radius:6px;transition:background .3s}
+.fora-item:hover{background:rgba(255,255,255,.03)}
+.fora-item .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.fora-obs{color:var(--nevoa);font-size:14px}
+
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:12px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--fio);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--nevoa);font-weight:400;font-size:13px}
+
+footer{color:var(--nevoa);font-size:14px;padding:20px 0 72px;max-width:60em}
+footer p{margin:0 0 8px}
+
+/* Dica e aviso */
+#dica{position:fixed;z-index:60;pointer-events:none;background:rgba(9,20,34,.92);backdrop-filter:blur(10px);border:1px solid var(--fio2);color:var(--luz);font-size:14px;line-height:1.35;padding:8px 12px;border-radius:8px;max-width:280px;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .25s var(--ease-out)}
+#dica.on{opacity:1;transform:none}
+#aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(24px);background:var(--luz);color:var(--noite);padding:11px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .25s,transform .45s var(--ease-out);z-index:70;pointer-events:none;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+#aviso.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* =====================================================================
+   7. RESPONSIVO E PREFERÊNCIAS
+   ===================================================================== */
+@media (max-width:1060px){
+  .nav-links{display:none}
+  .dupla,.dupla.matriz-larga{grid-template-columns:1fr}
+  .detalhe{grid-template-columns:1fr}
+  .acao-linha{grid-template-columns:40px minmax(0,1fr) 130px 84px 34px}
+  .acao-linha .resp-txt,.acao-linha .prazo{display:none}
+  .hero::before{background:linear-gradient(180deg,rgba(11,24,40,.88) 0%,rgba(11,24,40,.6) 55%,rgba(11,24,40,.2) 100%)}
+}
+@media (max-width:720px){
+  :root{--nav-h:52px}
+  .wrap{padding:0 16px}
+  .painel{padding:22px 16px}
+  .programa{display:none}
+  .hero{padding-top:calc(var(--nav-h) + 32px);justify-content:flex-start}
+  .bomba{grid-template-columns:1fr;gap:10px;margin-top:32px}
+  .visor{flex-direction:row;align-items:center}
+  .seg7{height:40px}
+  .movimento .historia .wrap{align-items:flex-end;padding-bottom:28px}
+  .movimento .passo{top:auto;bottom:0;transform:none}
+  .movimento .passos{height:260px}
+  .historia-barra{right:12px;height:120px;top:30%}
+  .pl-cab,.pl-row{grid-template-columns:minmax(0,1fr) 48px 84px;grid-template-areas:"nome hoje plano" "pista pista pista";gap:8px 10px}
+  .pl-cab span:nth-child(2),.pl-cab span:nth-child(5),.pl-row .pl-fora{display:none}
+  .pl-cab span:nth-child(1){grid-area:nome}.pl-cab span:nth-child(3){grid-area:hoje}.pl-cab span:nth-child(4){grid-area:plano}
+  .pl-nome{grid-area:nome}.pl-row .pista{grid-area:pista}
+  .pl-num{font-size:15px}
+  .pl-row>.pl-num:not(.forte):not(.pl-fora){grid-area:hoje}
+  .pl-row>.pl-num.forte{grid-area:plano}
+  .pl-nome small{display:inline;margin-left:6px}
+  .pl-row:hover{transform:none}
+  .eixo{grid-template-columns:1fr;padding:6px 12px 0}
+  .eixo>span{display:none}
+  .total-linha{grid-template-columns:1fr}
+  .matriz{grid-template-columns:92px repeat(5,minmax(0,1fr));font-size:13px}
+  .mz-cab{font-size:11px;padding:0 2px 6px;overflow-wrap:normal}
+  .mz-cab .longo{display:none}
+  .mz-cab .curto{display:inline;white-space:nowrap;font-size:12px}
+  .acao-linha{grid-template-columns:36px minmax(0,1fr) 34px;gap:10px}
+  .acao-linha .tag,.acao-linha .pts{display:none}
+  .so-movel{display:inline}
+  .acao-extra{grid-template-columns:1fr;padding-left:46px}
+  .comp{grid-template-columns:104px minmax(0,1fr) 64px}
+  .fatos li{grid-template-columns:110px 1fr}
+  .etapa{grid-template-columns:1fr;gap:6px}
+  .fora-item{grid-template-columns:minmax(0,1fr) 60px}
+  .fora-item .fora-obs,.fora-item .fora-comp{grid-column:1/-1}
+  .lub-cab,.lub-row{grid-template-columns:96px minmax(0,1fr) 64px 64px;gap:10px}
+  .painel,.passo,.visor{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .painel,.passo{background:rgba(15,30,49,.9) padding-box,var(--borda-luz) border-box}
+  .rot3d b{font-size:10px}.rot3d span{font-size:14px}
+  .rot3d .longo{display:none}.rot3d .curto{display:inline}
+  .rot650{font-size:11px;padding:2px 7px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+@media (forced-colors:active){
+  .s-hoje,.s-plano,.s-fora,.quad,.resp-barra span{forced-color-adjust:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Camadas fixas (fora do conteúdo que rola) -->
+<canvas id="cena" aria-hidden="true"></canvas>
+<div class="luz-cobertura" aria-hidden="true"></div>
+<div id="rotulos3d" aria-hidden="true"></div>
+<div class="grao" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><span class="cursor-anel"></span><span class="cursor-ponto"></span><span class="cursor-rotulo">Abrir posto</span></div>
+
+<header class="cobertura" data-intro>
+  <div class="wrap">
+    <a class="marca" href="#topo">Rede São Roque</a>
+    <nav class="nav-links" aria-label="Seções">
+      <a href="#s-pontos">Pontos</a>
+      <a href="#s-mapa">Mapa</a>
+      <a href="#acoes">Ações</a>
+      <a href="#s-lub">Lubrificantes</a>
+      <a href="#s-sb">Shell Box</a>
+      <a href="#s-fora">Fora do plano</a>
+    </nav>
+    <span class="programa">Programa de Excelência Shell (PES)</span>
+  </div>
+  <span class="nav-progresso" aria-hidden="true"></span>
+</header>
+
+<div id="smooth-wrapper">
+<div id="smooth-content">
+
+  <!-- ============ ABERTURA ============ -->
+  <section class="hero" id="topo" aria-labelledby="t-hero">
+    <div class="wrap">
+      <div class="hero-copia">
+        <h1 id="t-hero" data-intro><span class="linha">Plano de ação</span> <span class="linha">PES</span></h1>
+        <p class="lead" id="lead" data-intro></p>
+        <p class="fonte-curta" data-intro>Plano lido da planilha em 10/12/2026. Pontos do CS Online com dados até 09/12/2026.</p>
+      </div>
+      <div class="bomba" aria-label="Resumo do plano">
+        <div class="visor" data-intro>
+          <div class="visor-rotulo">Ações realizadas<small>Marque as ações na lista abaixo</small></div>
+          <div class="visor-num"><span id="v-feitas"></span><span class="depois">de 14</span></div>
+        </div>
+        <div class="visor" id="visor-prazo" data-intro>
+          <div class="visor-rotulo">Dias até 15/12<small>Envio do lubrificante (70%)</small></div>
+          <div class="visor-num"><span id="v-dias"></span><span class="depois">dias</span></div>
+        </div>
+        <div class="visor" data-intro>
+          <div class="visor-rotulo">Média do grupo<small>13 postos; o ranking pede 650</small></div>
+          <div class="visor-num"><span id="v-media"></span></div>
+        </div>
+        <p class="sr" id="bomba-sr"></p>
+      </div>
+      <div class="rolar-dica" data-intro><span class="rolar-linha"></span>Role para ver os seis postos em 3D</div>
+    </div>
+  </section>
+
+  <!-- ============ HISTÓRIA EM 3D ============ -->
+  <section class="historia" id="historia" aria-labelledby="t-historia">
+    <h2 id="t-historia" class="sr">Os seis postos do plano em 3D</h2>
+    <div class="wrap">
+      <ol class="passos" id="passos"></ol>
+    </div>
+    <div class="historia-barra" aria-hidden="true"><span></span></div>
+  </section>
+
+  <main class="wrap">
+
+  <section class="painel" aria-labelledby="t-pontos" id="s-pontos">
+    <div class="cab">
+      <div>
+        <h2 id="t-pontos">Onde estão os pontos que faltam</h2>
+        <p class="desc">Cada barra vai de 0 a 1.000 pontos. Clique num posto para ver os oito componentes do PES e as ações que mexem em cada um.</p>
+        <p class="mudou"><strong>Desde 29/11:</strong> São Paulo subiu de 625 para 725 e Primavera do Leste de 480 para 500, os dois por lubrificante. Primavera perdeu os 50 pontos de Shell Box. Esplanada aparece com visita de Imagem inválida.</p>
+      </div>
+      <button class="botao" id="btn-tabela" aria-expanded="false" aria-controls="tabela-pontos">Ver em tabela</button>
+    </div>
+    <ul class="legenda">
+      <li><span class="amostra am-hoje"></span>Pontos de hoje</li>
+      <li><span class="amostra am-plano"></span>Em jogo nas ações do plano</li>
+      <li><span class="amostra am-fora"></span>Sem ação no plano</li>
+      <li><span class="amostra" style="width:3px;background:var(--vermelho);border-radius:0"></span>650, mínimo do ranking</li>
+    </ul>
+    <div class="pl-cab" aria-hidden="true"><span>Posto</span><span></span><span>Hoje</span><span>Com o plano</span><span>Fora</span></div>
+    <div id="pontos-linhas" role="group" aria-label="Postos"></div>
+    <div class="eixo" aria-hidden="true"><span></span><div class="eixo-escala" id="eixo"></div><span></span><span></span><span></span></div>
+    <div id="tabela-pontos" hidden></div>
+    <div class="total-linha" id="totais"></div>
+    <div class="detalhe" id="detalhe" aria-live="polite"></div>
+  </section>
+
+  <div class="dupla matriz-larga">
+    <section class="painel" aria-labelledby="t-matriz" id="s-mapa">
+      <h2 id="t-matriz">Ações por posto e frente</h2>
+      <p class="desc">Cada quadrado é uma ação: cheio quando realizada, vazado quando pendente. Clique numa célula para filtrar a lista.</p>
+      <div class="matriz" id="matriz"></div>
+    </section>
+    <section class="painel" aria-labelledby="t-resp" id="s-resp">
+      <h2 id="t-resp">Quem cuida de quê</h2>
+      <p class="desc">Ações por responsável, na cor da frente. Clique num nome para ver só as ações dele.</p>
+      <div id="responsaveis"></div>
+      <p class="nota">As duas ações da Rede com Denis e Guilherme contam para os dois. Por isso a soma dá 16, e não 14.</p>
+    </section>
+  </div>
+
+  <section class="painel" aria-labelledby="t-acoes" id="acoes">
+    <div class="cab">
+      <div>
+        <h2 id="t-acoes">Ações do plano</h2>
+        <p class="desc">Marque o que foi feito. A marcação atualiza os visores e os gráficos; abaixo da lista aparece onde ela fica salva.</p>
+      </div>
+    </div>
+    <div class="filtros">
+      <label class="filtro">Posto<select id="f-posto"></select></label>
+      <label class="filtro">Responsável<select id="f-resp"></select></label>
+      <div class="filtro"><span id="rot-frente">Frente</span><div class="chips" id="f-frente" role="group" aria-labelledby="rot-frente"></div></div>
+      <div class="filtro"><span id="rot-status">Situação</span><div class="chips" id="f-status" role="group" aria-labelledby="rot-status"></div></div>
+      <button class="botao" id="limpar">Limpar filtros</button>
+    </div>
+    <p class="contagem" id="contagem" aria-live="polite"></p>
+    <ul class="lista" id="lista"></ul>
+    <div class="rodape-lista">
+      <button class="botao primario" id="copiar">Copiar a coluna Realizado?</button>
+      <button class="botao" id="desmarcar">Desmarcar tudo</button>
+      <button class="botao" id="trocar-nome" hidden>Trocar quem marca</button>
+      <span class="nota" id="copiar-nota" style="margin:0">Cola na célula G3 da planilha, uma linha por linha do plano.</span>
+    </div>
+    <p class="estado-salvo" id="estado-salvo" role="status" aria-live="polite"></p>
+  </section>
+
+  <div class="dupla">
+    <section class="painel" aria-labelledby="t-lub" id="s-lub">
+      <h2 id="t-lub">Lubrificantes</h2>
+      <p class="desc" id="lub-desc"></p>
+      <ul class="legenda">
+        <li><span class="amostra am-lub"></span>Fecha a meta de hoje</li>
+        <li><span class="amostra am-lubdez"></span>Pré-requisito até 31/12</li>
+      </ul>
+      <div class="lub-cab" aria-hidden="true"><span>Posto</span><span></span><span>Meta</span><span>Até 31/12</span></div>
+      <div id="lub"></div>
+    </section>
+    <section class="painel" aria-labelledby="t-sb" id="s-sb">
+      <h2 id="t-sb">Adesão ao Shell Box</h2>
+      <p class="desc">Shell Box é a frente com mais ações no plano (6 de 14). Etapa de adesão de cada posto em 10/11/2026; penetração e pontos de 09/12.</p>
+      <div class="trilha" id="trilha"></div>
+    </section>
+  </div>
+
+  <section class="painel" aria-labelledby="t-fora" id="s-fora">
+    <h2 id="t-fora">Pontos sem ação no plano</h2>
+    <p class="desc" id="fora-desc"></p>
+    <ul class="fora-lista" id="fora"></ul>
+  </section>
+
+  <footer>
+    <p>Ações, responsáveis e prazo: planilha PLANO DE AÇÃO - PES, lida em 10/12/2026. O texto de cada ação foi passado para minúsculas; o original aparece ao abrir a ação.</p>
+    <p>Pontos por componente: CS Online, varredura de 10/12 com dados até 09/12. Voz do Cliente e Desafio Fórmula 1: dados até 29/11, sem leitura nova. Litros de lubrificante: meta acumulada menos o realizado (Visão geral de 09/12); o que falta para o pré-requisito sai do esperado da tela ou, onde ela só mostra o percentual, do comprado dividido por esse percentual. Etapas de adesão do Shell Box: 10/11. Média do grupo: 421 na varredura; 421,15 pela soma das mudanças de 09/12 (5.475 pontos em 13 postos).</p>
+    <p>Pontos em jogo são o teto do componente menos os pontos de hoje. Não são ganho garantido: V-Power, por exemplo, dá 200 com 100% da meta e 0 abaixo disso. O nome São Paulo da planilha corresponde ao SR São P do CS Online.</p>
+  </footer>
+  </main>
+
+</div>
+</div>
+
+<div id="dica" role="tooltip"></div>
+<div id="aviso" role="status" aria-live="polite"></div>
+<div id="quem-marca" class="quem-marca" role="dialog" aria-modal="true" aria-labelledby="quem-titulo" hidden>
+  <div class="quem-caixa">
+    <h3 id="quem-titulo">Quem está marcando?</h3>
+    <p class="desc">O nome fica junto com cada check, para todos verem quem marcou. Você escolhe uma vez neste aparelho.</p>
+    <div class="chips" id="quem-opcoes"></div>
+    <label class="filtro quem-outro">Outra pessoa<input id="quem-outro" type="text" maxlength="40" autocomplete="name"></label>
+    <div class="rodape-lista"><button class="botao primario" id="quem-ok">Continuar</button><button class="botao" id="quem-cancelar">Cancelar</button></div>
+  </div>
+</div>
+
+<!-- GSAP (todos os plugins são gratuitos desde a 3.13) -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollSmoother.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+
+<script>
+/* =====================================================================
+   A. DADOS E DASHBOARD (funciona sozinho, mesmo sem GSAP ou Three.js)
+   ===================================================================== */
+(() => {
+"use strict";
+
+/* Estado compartilhado com a cena 3D: o GSAP anima estes números e o Three.js lê a cada quadro */
+window.CENA = { hoje: 0, plano: 0, fora: 0, p650: 0, foco: 0, orbita: 0, altura: 0, ambiente: 0, rotulos: 0 };
+
+const PRAZO_LUB = new Date(2026, 11, 15);
+/* 09/12: 5.355 de 29/11 + 100 (São Paulo) + 20 (Primavera) = 5.475 em 13 postos = 421,15; a varredura informa 421 */
+const GRUPO = { soma: 5475, postos: 13, media: 5475 / 13, minimo: 650 };
+
+const COMPS = [
+  { k: "comb",  nome: "Combustíveis",   max: 100, pilar: "Resultados" },
+  { k: "vp",    nome: "V-Power",        max: 200, pilar: "Resultados", frente: "vp" },
+  { k: "sb",    nome: "Shell Box",      max: 150, pilar: "Resultados", frente: "sb" },
+  { k: "lub",   nome: "Lubrificantes",  max: 100, pilar: "Resultados", frente: "lub" },
+  { k: "trein", nome: "Treinamentos",   max: 150, pilar: "Execução" },
+  { k: "mot",   nome: "Motivacionais",  max: 50,  pilar: "Execução" },
+  { k: "img",   nome: "Imagem",         max: 200, pilar: "Imagem", frente: "img" },
+  { k: "at",    nome: "Voz do Cliente", max: 50,  pilar: "Atendimento", frente: "vdc" }
+];
+
+const FRENTES = {
+  sb:  { nome: "Shell Box",      curto: "S. Box",  cor: "var(--sb)" },
+  vdc: { nome: "Voz do Cliente", curto: "Voz",     cor: "var(--vdc)" },
+  vp:  { nome: "V-Power",        curto: "V-Power", cor: "var(--vp)" },
+  lub: { nome: "Lubrificantes",  curto: "Lubrif.", cor: "var(--lub)" },
+  img: { nome: "Imagem",         curto: "Imagem",  cor: "var(--img)" }
+};
+const ORDEM_FRENTES = ["sb", "vdc", "vp", "lub", "img"];
+const ETAPAS_SB = ["Formulário e análise", "Documentação", "Termos", "Validação Payly", "Instalação", "Ativo"];
+
+const POSTOS = [
+  { id: "sp",  nome: "São Paulo",          cs: "SR São P",         codigo: "0001090193", perfil: "Cidade",
+    pontos: [100, 200, 150, 100, 150, 0, 0, 25], vdc: "4,6 (meta 4,8; dado de 29/11)", imagem: "Sem visita", f1: 61,
+    sb: { etapa: 6, nota: "Pontuando os 150 (09/12)" }, lub: { meta: 0, dez: 312, obs: "meta de hoje fechada (102,72%); pré-requisito em 95,85%" } },
+  { id: "cam", nome: "Caminhoneiro",       cs: "Caminhoneiro 020", codigo: "0001111824", perfil: "Rodovia",
+    pontos: [100, 200, 0, 0, 150, 50, 200, 0],   vdc: "Sem nota (Shell Box ainda não opera)", imagem: "Aprovado, 200 pontos", f1: 27,
+    sb: { etapa: 5, nota: "Kit retirado; falta instalar" }, lub: { meta: 656, dez: 1283, obs: "meta revista pela Shell; sem compra desde 30/11" } },
+  { id: "df2", nome: "Du Figueiredo 2",    cs: "Du Figueiredo II", codigo: "0001058393", perfil: "Cidade",
+    pontos: [100, 0, 0, 0, 150, 50, 200, 25],    vdc: "4,7 (meta 4,8; dado de 29/11)", imagem: "Aprovado, 200 pontos", f1: 402,
+    sb: { etapa: 6, nota: "Penetração abaixo de 5% (09/12)" }, lub: { meta: 256, dez: 310, obs: "sem compra desde 30/11" } },
+  { id: "pp",  nome: "Pedra Preta",        cs: "Pedra Preta",      codigo: "0001114838", perfil: "Rodovia",
+    pontos: [100, 0, 0, 0, 150, 50, 0, 0],       vdc: "Sem nota (Shell Box ainda não opera)", imagem: "Sem visita", f1: 104,
+    sb: { etapa: 2, nota: "Falta o Estatuto Social" }, lub: { meta: 727, dez: 890, obs: "sem compra desde 26/11" } },
+  { id: "pri", nome: "Primavera do Leste", cs: "Primavera",        codigo: "0001015788", perfil: "Rodovia",
+    pontos: [0, 0, 0, 100, 150, 50, 200, 0],     vdc: "4,5 (4,6 já dá 25 pontos; dado de 29/11)", imagem: "Aprovado, 200 pontos", f1: 139,
+    sb: { etapa: 6, nota: "23,8% de penetração; meta 25,4% (09/12)" }, lub: { meta: 0, dez: 0, obs: "meta de hoje fechada (109,65%) e pré-requisito elegível (102,59%)" } },
+  { id: "esp", nome: "Esplanada",          cs: "Esplanada",        codigo: "0001096912", perfil: "Cidade",
+    pontos: [100, 0, 0, 0, 150, 50, 0, 0],       vdc: "Sem nota (Shell Box ainda não opera)", imagem: "Visita inválida no CS Online (09/12)", f1: 382,
+    sb: { etapa: 3, nota: "Falta confirmar o aceite" }, lub: { meta: 67, dez: 70, obs: "sem compra desde 30/11" } }
+];
+const REDE = { id: "rede", nome: "Rede" };
+const TODOS_POSTOS = [...POSTOS, REDE];
+const nomePosto = id => TODOS_POSTOS.find(p => p.id === id).nome;
+
+/* linha = linha da planilha; comp = índice em COMPS; alcance só nas ações da Rede */
+const ACOES = [
+  { id: 1,  linha: 3,  posto: "sp",   frente: "vdc", comp: 7, resp: ["Eliene"],
+    texto: "Aumentar em 26 as avaliações positivas no Voz do Cliente",
+    original: "Aumentar  26 avaliação positiva no \" voz do cliente\"",
+    ctx: "Nota 4,6 vale 25 dos 50 pontos de Atendimento; a meta de 4,8 vale os 50." },
+  { id: 2,  linha: 5,  posto: "cam",  frente: "sb",  comp: 2, resp: ["Eliene"],
+    texto: "Ativar o Shell Box com meta diária de 10.000",
+    original: "ATIVAR SHEL BOX C/ META DIARIA DE 10.000/D",
+    ctx: "Adesão na etapa 5: o kit foi retirado em 10/11 e falta a instalação. Shell Box está em 0 de 150." },
+  { id: 3,  linha: 6,  posto: "cam",  frente: "sb",  comp: 2, resp: ["Denis"],
+    texto: "Reduzir a meta do posto com base no mês de ativação",
+    original: "REDUZIR META DO CAMINHONEIRO, BASEADO NO MES DE ATIVAÇÃO.",
+    ctx: "Uma meta proporcional ao mês de ativação deixa os 150 pontos de Shell Box ao alcance." },
+  { id: 4,  linha: 7,  posto: "cam",  frente: "vdc", comp: 7, resp: ["Eliene"],
+    texto: "Aumentar em 20 as avaliações no Voz do Cliente",
+    original: "AUMENTAR 20 AVALIAÇÕES NO \" VOZ DO CLIENTE\"",
+    ctx: "O posto não tem nota: as avaliações vêm do app Shell Box, que ainda não opera ali. Depende da ação de ativar o Shell Box." },
+  { id: 5,  linha: 9,  posto: "df2",  frente: "sb",  comp: 2, resp: ["Eliene"],
+    texto: "Ativar o Shell Box com meta de 3 mil por dia",
+    original: "ATIVAR SHELL BOX C/ META DE 3K/DIA",
+    ctx: "Shell Box já está ativo, mas com penetração abaixo de 5% (09/12), longe da meta. Está em 0 de 150." },
+  { id: 6,  linha: 10, posto: "df2",  frente: "vp",  comp: 1, resp: ["Cayo"],
+    texto: "Virar 100% V-Power",
+    original: "VIRAR 100% V- POWER",
+    ctx: "V-Power dá 200 pontos com 100% da meta e 0 abaixo disso. Hoje está em 0 de 200." },
+  { id: 7,  linha: 12, posto: "pp",   frente: "sb",  comp: 2, resp: ["Pedro"],
+    texto: "Ativar o Shell Box: parte financeira",
+    original: "ATIVAR SHELL BOX - PARTE FINANCEIRA",
+    ctx: "Adesão parada na etapa 2 (documentação): a Shell pediu o Estatuto Social, com prazo de 08/11 vencido." },
+  { id: 8,  linha: 13, posto: "pp",   frente: "sb",  comp: 2, resp: ["Eliene"],
+    texto: "Ativar o Shell Box com meta diária de 3 mil",
+    original: "ATIVAR SHELL BOX C/ META DIARIA DE 3K/DIA",
+    ctx: "Depende da adesão financeira andar. Shell Box está em 0 de 150." },
+  { id: 9,  linha: 14, posto: "pp",   frente: "vp",  comp: 1, resp: ["Cayo"],
+    texto: "Bater a meta de mix de V-Power",
+    original: "BATER META DE MIX DE V-POWER",
+    ctx: "Mix de V-Power zerado no CS Online (09/12): 0 de 200. Vale tudo ou nada a partir de 100% da meta." },
+  { id: 10, linha: 16, posto: "rede", frente: "sb",  comp: 2, resp: ["Denis", "Guilherme"], alcance: "indireto",
+    texto: "Analisar a meta de Shell Box para pedir redução",
+    original: "ANALISAR META DE SHELL BOX DE P/ SOLICITAR REDUÇÃO",
+    ctx: "Vale para a rede inteira. Primavera do Leste caiu de 24,2% para 23,8% de penetração (meta 25,4%) e perdeu os 50 pontos de Shell Box em 09/12: uma meta menor pode devolver os pontos." },
+  { id: 11, linha: 17, posto: "rede", frente: "lub", comp: 3, resp: ["Denis", "Guilherme"], alcance: "todos", prazo: "2026-12-15",
+    texto: "Enviar o volume de lubrificante até 15/12 (70%)",
+    original: "ENVIAR VOLUME DE LUBRIFICANTE ATÉ DIA 15/12  - 70%",
+    ctx: "São Paulo e Primavera do Leste já fecharam a meta de hoje; Primavera também fechou o pré-requisito de dezembro e São Paulo está a 312 litros dele. Nos outros quatro postos, sem compra lançada desde 30/11, faltam 1.706 litros para a meta de hoje e 2.553 litros para o pré-requisito até 31/12 (CS Online, 09/12)." },
+  { id: 12, linha: 18, posto: "rede", frente: "img", comp: 6, resp: ["Pedro"], alcance: "todos",
+    texto: "Padronizar a imagem Shell pelos critérios da avaliação de Imagem",
+    original: "PADRONIZAR IMAGEM SHELL BASEADO NOS CRITERIOS DA IMAGEM",
+    ctx: "São Paulo e Pedra Preta seguem sem visita de Imagem (09/12), com 200 pontos em jogo em cada. Um único item NÃO OK reprova o pilar inteiro." },
+  { id: 13, linha: 20, posto: "pri",  frente: "vdc", comp: 7, resp: ["Eliene"],
+    texto: "Aumentar as avaliações nota 5 no Voz do Cliente",
+    original: "AUMENTAR AVALIAÇÃO NOTA 5 NO \" VOZ DO CLIENTE\" ",
+    ctx: "Nota 4,5 não pontua; 4,6 já vale 25 e 4,8 vale 50. A meta do posto aparece vazia no CS Online." },
+  { id: 14, linha: 22, posto: "esp",  frente: "img", comp: 6, resp: ["Denis"],
+    texto: "Recorrer do resultado negativo de Imagem",
+    original: "RECORRER AO RESULTADO DE IMAGEM NEGATIVA DO POSTO ",
+    ctx: "No CS Online de 09/12 a visita aparece como inválida. Imagem vale 200 pontos; o rescore é pedido por chamado, com foto no mesmo ângulo do item reprovado." }
+];
+
+const NOTAS_FORA = {
+  "sp:5":  "0 de 50: pede 90% ou mais dos motivacionais distribuídos.",
+  "df2:7": "Nota 4,7; os 50 pontos pedem 4,8.",
+  "pp:7":  "Sem nota: as avaliações dependem do Shell Box operando.",
+  "pri:0": "Combustíveis zerado no posto.",
+  "pri:1": "Em 78% da meta; faltam 209 mil litros (09/12).",
+  "pri:2": "Caiu de 24,2% para 23,8% de penetração (meta 25,4%) e perdeu os 50 pontos em 09/12. A análise da meta pela Rede (ação 10) pode ajudar.",
+  "esp:1": "V-Power só pontua com 100% da meta.",
+  "esp:2": "Adesão parada na etapa 3 (aceite de termos).",
+  "esp:7": "Sem nota: as avaliações dependem do Shell Box operando."
+};
+
+/* ---------- Cobertura do plano: quais ações mexem em cada componente ---------- */
+const cobre = {};
+POSTOS.forEach(p => { cobre[p.id] = {}; });
+const marcarCobertura = (pid, c, aid) => { (cobre[pid][c] = cobre[pid][c] || []).push(aid); };
+ACOES.filter(a => a.posto !== "rede").forEach(a => marcarCobertura(a.posto, a.comp, a.id));
+ACOES.filter(a => a.alcance === "todos").forEach(a => {
+  POSTOS.forEach(p => { if (p.pontos[a.comp] < COMPS[a.comp].max) marcarCobertura(p.id, a.comp, a.id); });
+});
+
+const atrib = {};
+ACOES.forEach(a => { atrib[a.id] = { pts: 0, postos: [] }; });
+const resumo = {};
+const foraItens = [];
+POSTOS.forEach(p => {
+  const hoje = p.pontos.reduce((s, v) => s + v, 0);
+  let plano = 0, fora = 0;
+  COMPS.forEach((c, i) => {
+    const gap = c.max - p.pontos[i];
+    if (gap <= 0) return;
+    const ids = cobre[p.id][i];
+    if (ids && ids.length) { plano += gap; atrib[ids[0]].pts += gap; atrib[ids[0]].postos.push(p.id); }
+    else { fora += gap; foraItens.push({ posto: p, comp: i, gap }); }
+  });
+  resumo[p.id] = { hoje, plano, fora };
+});
+const TOT = POSTOS.reduce((t, p) => ({ hoje: t.hoje + resumo[p.id].hoje, plano: t.plano + resumo[p.id].plano, fora: t.fora + resumo[p.id].fora }), { hoje: 0, plano: 0, fora: 0 });
+const mediaComPlano = (GRUPO.soma + TOT.plano) / GRUPO.postos;
+const mediaComTudo = (GRUPO.soma + TOT.plano + TOT.fora) / GRUPO.postos;
+
+/* ---------- Formatação ---------- */
+const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
+const nf2 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const n = v => nf0.format(v);
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[ch]));
+const listaNomes = arr => arr.length < 2 ? arr.join("") : arr.slice(0, -1).join(", ") + " e " + arr[arr.length - 1];
+const rolarPara = sel => (window.PES_ROLAR || (s => document.querySelector(s).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })))(sel);
+
+/* ---------- Estado ---------- */
+const CHAVE = "pes-plano-ssr-v1";
+/* ---------- Onde as marcações ficam ----------
+   Publicada no claude.ai: no banco compartilhado (db). Todos que abrem o link veem as mesmas marcações, ao vivo.
+   Aberta como arquivo: no próprio navegador (localStorage), no mesmo computador. */
+let feitasLocal = {};
+try { feitasLocal = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) { feitasLocal = {}; }
+const podeSalvar = (() => { try { localStorage.setItem(CHAVE + "-teste", "1"); localStorage.removeItem(CHAVE + "-teste"); return true; } catch (e) { return false; } })();
+const hospedada = !!(window.claude && typeof window.claude.use === "function");
+/* Publicada como app da web da planilha (Google Apps Script): os checks vão para a coluna REALIZADO? */
+/* Supabase (página num host gratuito): URL do projeto e chave pública (anon ou publishable).
+   A chave pública pode ficar na página: quem protege a tabela são as regras do banco (supabase.sql). */
+const SUPABASE_URL = "https://kbymzjnrrxpgbgoagwro.supabase.co";
+const SUPABASE_CHAVE = "sb_publishable_t4zbN2basD4qXcDpCL87Zw_QaYEN8IQ";
+const usaSupabase = !hospedada && !!(SUPABASE_URL && SUPABASE_CHAVE);
+const naPlanilha = !hospedada && !usaSupabase && !!(window.google && google.script && google.script.run);
+let modo = (hospedada || naPlanilha || usaSupabase) ? "carregando" : "local";   /* local | carregando | nuvem | planilha | supabase | leitura | erro */
+let feitas = (hospedada || naPlanilha || usaSupabase) ? {} : feitasLocal;        /* id da ação -> data curta da marcação */
+const quem = {};                                   /* id da ação -> id de quem marcou (só no banco) */
+const porNome = {};                                /* id da ação -> nome de quem marcou (só na planilha) */
+let meuNome = "";
+try { meuNome = localStorage.getItem(CHAVE + "-nome") || ""; } catch (e) {}
+let salvoEm = null;
+if (!hospedada && !naPlanilha && !usaSupabase) { try { salvoEm = localStorage.getItem(CHAVE + "-em"); } catch (e) {} }
+const compartilhado = () => modo === "nuvem" || modo === "planilha" || modo === "supabase";
+const pedeNome = () => modo === "planilha" || modo === "supabase";
+let db = null, usuario = null, meuId = "", podeEscrever = true;
+const dataCurta = d => d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+const quandoTexto = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às"); };
+const MSG_LEITURA = "Você pode ver as marcações da equipe, mas não marcar. Peça ao dono da página acesso para editar.";
+
+function salvarLocal() {
+  try { localStorage.setItem(CHAVE, JSON.stringify(feitas)); salvoEm = new Date().toISOString(); localStorage.setItem(CHAVE + "-em", salvoEm); } catch (e) {}
+  pintarEstadoSalvo();
+}
+
+/* Grava no banco uma ação por documento, uma gravação por vez em cada um */
+const filas = {};
+function gravarNuvem(id, feita, antes) {
+  const dados = { acao: id, feita, em: new Date().toISOString(), por: meuId };
+  filas[id] = (filas[id] || Promise.resolve())
+    .then(() => db.doc("acoes/a" + id).set(dados))
+    .then(() => { salvoEm = dados.em; pintarEstadoSalvo(); })
+    .catch(err => {
+      const cod = String((err && (err.code || err.message)) || "");
+      if (/not_granted|not_writer|permission|denied|forbidden/i.test(cod)) { modo = "leitura"; avisar(MSG_LEITURA); }
+      else avisar("Não consegui salvar a ação " + id + ". Tente de novo.");
+      /* desfaz a mudança na tela; o banco continua sendo a fonte da verdade */
+      if (antes) feitas[id] = antes; else delete feitas[id];
+      pintarTudo(); pintarFeitas(); pintarEstadoSalvo();
+    });
+}
+
+/* ---------- Planilha do Google ----------
+   O servidor (Code.gs) devolve { linha: { por, em } } com as ações que têm SIM na coluna G. */
+let ultimoStatus = "";
+function aplicarPlanilha(status) {
+  /* sem mudança na planilha: só atualiza a hora da conferência, sem redesenhar a lista */
+  const chave = JSON.stringify(status || {});
+  if (chave === ultimoStatus && modo === "planilha") { salvoEm = new Date().toISOString(); return; }
+  ultimoStatus = chave;
+  const novo = {};
+  Object.keys(porNome).forEach(k => delete porNome[k]);
+  Object.keys(status || {}).forEach(linha => {
+    const a = ACOES.find(x => x.linha === Number(linha)); if (!a) return;
+    const v = status[linha] || {};
+    const em = typeof v.em === "string" ? v.em : "";
+    novo[a.id] = /^\d{2}\/\d{2}/.test(em) ? em.slice(0, 5) : "sem data";
+    if (typeof v.por === "string" && v.por) porNome[a.id] = v.por;
+  });
+  feitas = novo;
+  if (modo === "carregando" || modo === "erro") modo = "planilha";
+  salvoEm = new Date().toISOString();
+  pintarTudo(); pintarFeitas(); pintarEstadoSalvo();
+}
+function lerPlanilha(primeira) {
+  google.script.run
+    .withSuccessHandler(aplicarPlanilha)
+    .withFailureHandler(() => { if (primeira) { modo = "erro"; feitas = feitasLocal; pintarTudo(); pintarFeitas(); pintarEstadoSalvo(); } })
+    .lerStatus();
+}
+function gravarPlanilha(id, feita, antes) {
+  const a = ACOES.find(x => x.id === id);
+  google.script.run
+    .withSuccessHandler(aplicarPlanilha)
+    .withFailureHandler(() => {
+      avisar("Não consegui salvar a ação " + id + " na planilha. Tente de novo.");
+      if (antes) feitas[id] = antes; else delete feitas[id];
+      pintarTudo(); pintarFeitas(); pintarEstadoSalvo();
+    })
+    .gravar(a.linha, feita, meuNome);
+}
+/* ---------- Supabase ----------
+   Tabela acoes_feitas: { acao, feita, por, atualizado_em }, uma linha por ação. */
+let sb = null, ultimoSb = "";
+const filasSb = {};
+function aplicarSupabase(linhas) {
+  const chave = JSON.stringify(linhas || []);
+  if (chave === ultimoSb && modo === "supabase") return;
+  ultimoSb = chave;
+  const novo = {};
+  let ultimo = "";
+  Object.keys(porNome).forEach(k => delete porNome[k]);
+  (linhas || []).forEach(r => {
+    const id = Number(r.acao);
+    if (r.feita !== true || !ACOES.some(a => a.id === id)) return;
+    const d = new Date(r.atualizado_em);
+    novo[id] = isNaN(d) ? "sem data" : dataCurta(d);
+    if (typeof r.por === "string" && r.por) porNome[id] = r.por;
+    if (typeof r.atualizado_em === "string" && r.atualizado_em > ultimo) ultimo = r.atualizado_em;
+  });
+  feitas = novo;
+  salvoEm = ultimo || null;
+  if (modo === "carregando" || modo === "erro") modo = "supabase";
+  pintarTudo(); pintarFeitas(); pintarEstadoSalvo();
+}
+async function lerSupabase(primeira) {
+  try {
+    const { data, error } = await sb.from("acoes_feitas").select("acao, feita, por, atualizado_em");
+    if (error) throw error;
+    aplicarSupabase(data);
+  } catch (e) {
+    if (primeira) { modo = "erro"; feitas = feitasLocal; pintarTudo(); pintarFeitas(); pintarEstadoSalvo(); }
+  }
+}
+function gravarSupabase(id, feita, antes) {
+  const dados = { acao: id, feita, por: meuNome.slice(0, 40) };
+  filasSb[id] = (filasSb[id] || Promise.resolve())
+    .then(async () => {
+      const { error } = await sb.from("acoes_feitas").upsert(dados, { onConflict: "acao" });
+      if (error) throw error;
+      await lerSupabase(false);
+    })
+    .catch(() => {
+      avisar("Não consegui salvar a ação " + id + ". Confira a internet e tente de novo.");
+      if (antes) feitas[id] = antes; else delete feitas[id];
+      pintarTudo(); pintarFeitas(); pintarEstadoSalvo();
+    });
+}
+function iniciarSupabase() {
+  try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_CHAVE); }
+  catch (e) { modo = "erro"; feitas = feitasLocal; pintarTudo(); pintarFeitas(); pintarEstadoSalvo(); return; }
+  /* se o banco não responder em 10 s, segue no navegador */
+  const limite = setTimeout(() => { if (modo === "carregando") { modo = "erro"; feitas = feitasLocal; pintarTudo(); pintarFeitas(); pintarEstadoSalvo(); } }, 10000);
+  lerSupabase(true).then(() => clearTimeout(limite));
+  /* tempo real: quando alguém marca, a página de todos relê a tabela */
+  try { sb.channel("acoes-feitas").on("postgres_changes", { event: "*", schema: "public", table: "acoes_feitas" }, () => lerSupabase(false)).subscribe(); } catch (e) {}
+  setInterval(() => { if (!document.hidden) lerSupabase(false); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) lerSupabase(false); });
+}
+
+/* Pergunta uma vez quem está marcando (o nome fica junto com cada check) */
+let depoisDoNome = null;
+function pedirNome(cb) {
+  depoisDoNome = cb || null;
+  const caixa = document.getElementById("quem-marca");
+  document.getElementById("quem-outro").value = PESSOAS.includes(meuNome) ? "" : meuNome;
+  document.querySelectorAll("#quem-opcoes .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.nome === meuNome));
+  caixa.hidden = false;
+  const primeiro = document.querySelector("#quem-opcoes .chip"); if (primeiro) primeiro.focus();
+}
+function fecharNome(ok) {
+  document.getElementById("quem-marca").hidden = true;
+  if (!ok) { depoisDoNome = null; return; }
+  const escolhido = document.querySelector('#quem-opcoes .chip[aria-pressed="true"]');
+  const digitado = document.getElementById("quem-outro").value.trim();
+  const nome = (digitado || (escolhido && escolhido.dataset.nome) || "").slice(0, 40);
+  if (!nome) { avisar("Escolha um nome para marcar as ações."); return; }
+  meuNome = nome;
+  try { localStorage.setItem(CHAVE + "-nome", meuNome); } catch (e) {}
+  pintarEstadoSalvo();
+  const cb = depoisDoNome; depoisDoNome = null; if (cb) cb();
+}
+
+/* Bloqueia marcar enquanto o banco carrega ou para quem só pode ver */
+function bloqueado() {
+  if (modo === "carregando") { avisar("Aguarde: as marcações compartilhadas ainda estão carregando."); return true; }
+  if (modo === "leitura") { avisar(MSG_LEITURA); return true; }
+  return false;
+}
+function alternarAcao(id) {
+  if (bloqueado()) return false;
+  if (pedeNome() && !meuNome) {
+    pedirNome(() => { const b = document.querySelector(`.marcar[data-id="${id}"]`); if (b) b.click(); });
+    return false;
+  }
+  const antes = feitas[id] || null;
+  if (antes) { delete feitas[id]; delete quem[id]; delete porNome[id]; }
+  else { feitas[id] = dataCurta(new Date()); quem[id] = meuId; if (pedeNome()) porNome[id] = meuNome; }
+  if (modo === "nuvem") gravarNuvem(id, !antes, antes);
+  else if (modo === "planilha") gravarPlanilha(id, !antes, antes);
+  else if (modo === "supabase") gravarSupabase(id, !antes, antes);
+  else salvarLocal();
+  return true;
+}
+
+function pintarEstadoSalvo() {
+  const el = document.getElementById("estado-salvo"); if (!el) return;
+  const qtd = Object.keys(feitas).length;
+  const quando = salvoEm ? quandoTexto(salvoEm) : "";
+  const msg = {
+    carregando: ["espera", "Carregando as marcações compartilhadas…"],
+    nuvem: ["", "Marcações compartilhadas: todos que abrem este link veem as mesmas, ao vivo. " +
+      (qtd ? `${qtd} de 14 marcadas${quando ? "; última mudança em " + quando : ""}.` : "Nenhuma ação marcada ainda.")],
+    planilha: ["", "Marcações salvas na planilha do plano (coluna REALIZADO?): todos que abrem este link veem as mesmas, e a página confere a planilha a cada 30 segundos. " +
+      (qtd ? `${qtd} de 14 marcadas.` : "Nenhuma ação marcada ainda.") + (meuNome ? ` Você está marcando como ${meuNome}.` : "")],
+    supabase: ["", "Marcações salvas no banco do painel: todos que abrem este link veem as mesmas, ao vivo. " +
+      (qtd ? `${qtd} de 14 marcadas${quando ? "; última mudança em " + quando : ""}.` : "Nenhuma ação marcada ainda.") + (meuNome ? ` Você está marcando como ${meuNome}.` : "")],
+    leitura: ["alerta", MSG_LEITURA],
+    erro: ["alerta", "Não consegui carregar as marcações compartilhadas. O que você marcar agora fica só neste navegador."]
+  }[modo];
+  if (msg) { el.className = "estado-salvo" + (msg[0] ? " " + msg[0] : ""); el.textContent = msg[1]; return; }
+  if (!podeSalvar) {
+    el.className = "estado-salvo alerta";
+    el.textContent = "Do jeito que o arquivo foi aberto, as marcações não ficam salvas e somem ao fechar. Abra o arquivo direto no Chrome, Safari ou Edge (fora da aba anônima) para que fiquem guardadas.";
+    return;
+  }
+  el.className = "estado-salvo";
+  el.textContent = qtd
+    ? `${qtd} ${qtd === 1 ? "ação marcada, salva" : "ações marcadas, salvas"} neste navegador${quando ? " em " + quando : ""}. Ao voltar neste computador, continuam aqui.`
+    : "As marcações ficam salvas neste navegador: ao fechar e voltar neste computador, continuam aqui.";
+}
+
+/* Nome de quem marcou (o banco guarda só o id; o nome é resolvido na hora) */
+async function preencherNomes() {
+  if (!usuario) return;
+  const spans = [...document.querySelectorAll("#lista [data-por]")];
+  const ids = [...new Set(spans.map(s => s.dataset.por).filter(Boolean))];
+  if (!ids.length) return;
+  try {
+    const ps = (await usuario.profiles(ids)) || {};
+    spans.forEach(s => {
+      const p = ps[s.dataset.por];
+      s.textContent = " por " + (s.dataset.por === meuId ? "você" : (p && p.name) || "alguém da equipe");
+    });
+  } catch (e) {}
+}
+const filtro = { posto: "", resp: "", frente: "", status: "todas" };
+let postoSel = "pp";
+const abertas = new Set();
+
+/* ---------- Visor de sete segmentos ---------- */
+const SEG = (() => {
+  const t = 9, g = 1.8, L = 5, R = 51, T = 5, M = 50, B = 95;
+  const h = (cy, x1, x2) => `${x1},${cy} ${x1 + t / 2},${cy - t / 2} ${x2 - t / 2},${cy - t / 2} ${x2},${cy} ${x2 - t / 2},${cy + t / 2} ${x1 + t / 2},${cy + t / 2}`;
+  const v = (cx, y1, y2) => `${cx},${y1} ${cx + t / 2},${y1 + t / 2} ${cx + t / 2},${y2 - t / 2} ${cx},${y2} ${cx - t / 2},${y2 - t / 2} ${cx - t / 2},${y1 + t / 2}`;
+  return { a: h(T, L + g, R - g), b: v(R, T + g, M - g), c: v(R, M + g, B - g), d: h(B, L + g, R - g), e: v(L, M + g, B - g), f: v(L, T + g, M - g), g: h(M, L + g, R - g) };
+})();
+const DIG = { "0": "abcdef", "1": "bc", "2": "abdeg", "3": "abcdg", "4": "bcfg", "5": "acdfg", "6": "acdefg", "7": "abc", "8": "abcdefg", "9": "abcdfg", "-": "g", " ": "" };
+function seg7(str) {
+  let x = 0, out = "";
+  for (const ch of str) {
+    if (ch === "," || ch === ".") { out += `<polygon class="on" points="${x - 3},89 ${x + 6},89 ${x + 6},98 ${x - 3},98"/>`; x += 12; continue; }
+    const on = DIG[ch] !== undefined ? DIG[ch] : "";
+    out += `<g transform="translate(${x},0)">`;
+    for (const s of "abcdefg") out += `<polygon class="${on.includes(s) ? "on" : "off"}" points="${SEG[s]}"/>`;
+    out += "</g>";
+    x += 66;
+  }
+  return `<svg class="seg7" viewBox="-2 -2 ${x + 6} 104" aria-hidden="true"><g transform="translate(13,0) skewX(-7)">${out}</g></svg>`;
+}
+const elFeitas = document.getElementById("v-feitas");
+const elDias = document.getElementById("v-dias");
+const elMedia = document.getElementById("v-media");
+const nFeitas = () => ACOES.filter(a => feitas[a.id]).length;
+function diasAte(d) { const hoje = new Date(); hoje.setHours(0, 0, 0, 0); return Math.round((d - hoje) / 86400000); }
+function pintarVisores(animar) {
+  const alvoF = nFeitas();
+  const dias = diasAte(PRAZO_LUB);
+  const alvoD = Math.max(dias, 0);
+  document.getElementById("visor-prazo").classList.toggle("alerta", dias <= 5);
+  if (dias < 0) document.querySelector("#visor-prazo small").textContent = "Prazo do lubrificante vencido";
+  document.getElementById("bomba-sr").textContent =
+    `${alvoF} de 14 ações realizadas. ${dias >= 0 ? dias + " dias até 15/12." : "Prazo de 15/12 vencido."} Média do grupo ${nf2.format(GRUPO.media)} pontos.`;
+  const desenhar = k => {
+    elFeitas.innerHTML = seg7(String(Math.round(alvoF * k)).padStart(2, " "));
+    elDias.innerHTML = seg7(String(Math.round(alvoD * k)).padStart(2, "0"));
+    elMedia.innerHTML = seg7(nf2.format(GRUPO.media * k).replace(/\./g, "").padStart(6, " "));
+  };
+  if (!animar || matchMedia("(prefers-reduced-motion: reduce)").matches) { desenhar(1); return; }
+  /* contagem como o totalizador da bomba */
+  const t0 = performance.now(), dur = 1600;
+  const passo = t => { const p = Math.min((t - t0) / dur, 1); desenhar(1 - Math.pow(1 - p, 3)); if (p < 1) requestAnimationFrame(passo); };
+  requestAnimationFrame(passo);
+}
+function pintarFeitas() {
+  elFeitas.innerHTML = seg7(String(nFeitas()).padStart(2, " "));
+  const sr = document.getElementById("bomba-sr");
+  sr.textContent = sr.textContent.replace(/^\d+ de 14/, nFeitas() + " de 14");
+}
+
+/* ---------- Abertura e história ---------- */
+document.getElementById("lead").innerHTML =
+  `<strong>14 ações em 6 postos e na Rede</strong>, com 5 responsáveis. Se cada ação levar seu componente ao teto, a média do grupo vai de ${nf2.format(GRUPO.media)} para cerca de ${n(mediaComPlano)} pontos. Ainda faltariam ${n(GRUPO.minimo - mediaComPlano)} pontos de média para os 650 do ranking.`;
+
+const maior = POSTOS.reduce((m, p) => resumo[p.id].plano > resumo[m.id].plano ? p : m, POSTOS[0]);
+const PASSOS = [
+  [`Seis postos, ${n(TOT.hoje)} pontos hoje`, "Cada coluna é um posto do plano. A parte amarela é a pontuação no CS Online, numa escala de 0 a 1.000."],
+  [`Mais ${n(TOT.plano)} pontos em jogo no plano`, `As listras sobem quando as 14 ações levam cada componente ao teto. ${maior.nome} é quem mais ganha: ${n(resumo[maior.id].plano)} pontos.`],
+  [`${n(TOT.fora)} pontos sem ação`, "O vidro escuro é o que nenhuma ação ataca. A faixa vermelha marca os 650 pontos, mínimo do ranking."],
+  [`Média do grupo: de ${nf2.format(GRUPO.media)} para cerca de ${n(mediaComPlano)}`, `Ainda faltariam ${n(GRUPO.minimo - mediaComPlano)} pontos de média. Os outros 7 postos do grupo também precisam entrar na conta.`]
+];
+document.getElementById("passos").innerHTML = PASSOS.map(([t, x], i) =>
+  `<li class="passo"><span class="passo-n">${i + 1} de 4</span><p class="passo-titulo">${t}</p><p class="passo-texto">${x}</p>${i === 3 ? `<p class="dica-clique">Clique numa coluna para abrir o posto.</p>` : ""}</li>`).join("");
+
+/* ---------- Gráfico de pontos por posto ---------- */
+const elLinhas = document.getElementById("pontos-linhas");
+function pintarPontos() {
+  elLinhas.innerHTML = POSTOS.map(p => {
+    const r = resumo[p.id];
+    const pc = v => (v / 10) + "%";
+    const segs = [];
+    if (r.hoje) segs.push(`<span class="seg s-hoje" style="left:0;width:${pc(r.hoje)}" data-dica="${esc(p.nome)}: ${n(r.hoje)} pontos hoje"></span>`);
+    if (r.plano) segs.push(`<span class="seg s-plano" style="left:${pc(r.hoje)};width:${pc(r.plano)}" data-dica="${esc(p.nome)}: ${n(r.plano)} pontos em jogo nas ações do plano"></span>`);
+    if (r.fora) segs.push(`<span class="seg s-fora" style="left:${pc(r.hoje + r.plano)};width:${pc(r.fora)}" data-dica="${esc(p.nome)}: ${n(r.fora)} pontos sem ação no plano"></span>`);
+    const sel = postoSel === p.id;
+    return `<button class="pl-row${sel ? " is-sel" : ""}" data-posto="${p.id}" aria-pressed="${sel}"
+      aria-label="${esc(p.nome)}: ${r.hoje} pontos hoje, ${r.hoje + r.plano} com o plano, ${r.fora} sem ação no plano">
+      <span class="pl-nome">${esc(p.nome)}<small>${p.perfil}</small></span>
+      <span class="pista"><span class="barra">${segs.join("")}</span><span class="l650"></span></span>
+      <span class="pl-num">${n(r.hoje)}</span>
+      <span class="pl-num forte">${n(r.hoje + r.plano)}</span>
+      <span class="pl-num pl-fora">${n(r.fora)}</span>
+    </button>`;
+  }).join("");
+}
+elLinhas.addEventListener("click", e => {
+  const b = e.target.closest(".pl-row"); if (!b) return;
+  postoSel = b.dataset.posto; pintarPontos(); pintarDetalhe(); avisarDetalhe();
+});
+document.getElementById("eixo").innerHTML =
+  [0, 250, 500, 650, 750, 1000].map(v => `<span class="${v === 650 ? "m650" : ""}" style="left:${v / 10}%">${n(v)}</span>`).join("");
+document.getElementById("totais").innerHTML = `
+  <div><div class="cifra" data-valor="${TOT.hoje}">${n(TOT.hoje)}</div><div class="cifra-rot">pontos hoje nos 6 postos do plano, de 6.000 possíveis</div></div>
+  <div><div class="cifra" data-valor="${TOT.plano}">${n(TOT.plano)}</div><div class="cifra-rot">em jogo nas ações do plano, ${Math.round(TOT.plano / (TOT.plano + TOT.fora) * 100)}% do que falta</div></div>
+  <div><div class="cifra" data-valor="${TOT.fora}">${n(TOT.fora)}</div><div class="cifra-rot">sem ação no plano, listados no fim da página</div></div>`;
+
+const btnTabela = document.getElementById("btn-tabela");
+const elTabela = document.getElementById("tabela-pontos");
+elTabela.innerHTML = `<table><caption class="sr">Pontos por posto</caption><thead><tr><th scope="col">Posto</th><th scope="col">Hoje</th><th scope="col">Em jogo no plano</th><th scope="col">Com o plano</th><th scope="col">Sem ação no plano</th></tr></thead><tbody>${
+  POSTOS.map(p => { const r = resumo[p.id]; return `<tr><td>${esc(p.nome)}</td><td>${n(r.hoje)}</td><td>${n(r.plano)}</td><td>${n(r.hoje + r.plano)}</td><td>${n(r.fora)}</td></tr>`; }).join("")
+}<tr><td><b>Total</b></td><td><b>${n(TOT.hoje)}</b></td><td><b>${n(TOT.plano)}</b></td><td><b>${n(TOT.hoje + TOT.plano)}</b></td><td><b>${n(TOT.fora)}</b></td></tr></tbody></table>`;
+btnTabela.addEventListener("click", () => {
+  const abrir = elTabela.hidden;
+  elTabela.hidden = !abrir;
+  btnTabela.setAttribute("aria-expanded", abrir);
+  btnTabela.textContent = abrir ? "Esconder tabela" : "Ver em tabela";
+  if (window.ScrollTrigger) ScrollTrigger.refresh();
+});
+
+/* ---------- Detalhe do posto ---------- */
+const elDet = document.getElementById("detalhe");
+function pintarDetalhe() {
+  const p = POSTOS.find(x => x.id === postoSel);
+  const r = resumo[p.id];
+  let pilar = "";
+  const linhas = COMPS.map((c, i) => {
+    const v = p.pontos[i], gap = c.max - v, ids = cobre[p.id][i] || [];
+    const partes = [];
+    if (v) partes.push(`<span class="s-hoje" style="width:${v / c.max * 100}%"></span>`);
+    if (gap) partes.push(`<span class="${ids.length ? "s-plano" : "s-fora"}" style="width:${gap / c.max * 100}%"></span>`);
+    const dica = gap <= 0 ? `${c.nome}: ${v} de ${c.max}, completo`
+      : ids.length ? `${c.nome}: ${v} de ${c.max}. ${gap} em jogo na ação ${listaNomes(ids.map(String))}`
+      : `${c.nome}: ${v} de ${c.max}. ${gap} sem ação no plano`;
+    const cab = c.pilar !== pilar ? `<div class="pilar-rot">${c.pilar}</div>` : "";
+    pilar = c.pilar;
+    return `${cab}<div class="comp" data-dica="${esc(dica)}" tabindex="0" aria-label="${esc(dica)}">
+      <span>${c.nome}</span>
+      <span class="comp-pista"><span class="comp-trilho" style="width:${c.max / 2}%">${partes.join("")}</span></span>
+      <span class="comp-val"><b>${v}</b> de ${c.max}</span>
+    </div>`;
+  }).join("");
+  const minhas = ACOES.filter(a => a.posto === p.id || (atrib[a.id].postos.includes(p.id) && a.posto === "rede"));
+  elDet.innerHTML = `
+    <div>
+      <h3>${esc(p.nome)}: ${n(r.hoje)} pontos hoje</h3>
+      <p class="desc" style="margin-bottom:14px">Com as ações do plano no teto, ${n(r.hoje + r.plano)} pontos${r.hoje + r.plano >= 650 ? ", acima dos 650" : `, ${n(650 - r.hoje - r.plano)} abaixo dos 650`}. Escala comum de 0 a 200 para comparar os componentes.</p>
+      ${linhas}
+    </div>
+    <div>
+      <ul class="fatos">
+        <li><span>No CS Online</span><span>${esc(p.cs)}, código ${p.codigo}</span></li>
+        <li><span>Voz do Cliente</span><span>${esc(p.vdc)}</span></li>
+        <li><span>Imagem</span><span>${esc(p.imagem)}</span></li>
+        <li><span>Shell Box</span><span>Etapa ${p.sb.etapa} de 6, ${ETAPAS_SB[p.sb.etapa - 1].toLowerCase()}. ${esc(p.sb.nota)}</span></li>
+        <li><span>Lubrificantes</span><span>${p.lub.meta ? n(p.lub.meta) + " L fecham a meta de hoje" : "Meta de hoje fechada"}; ${p.lub.dez == null ? "pré-requisito até 31/12 sem dado novo" : p.lub.dez === 0 ? "pré-requisito de dezembro fechado" : n(p.lub.dez) + " L até 31/12"} (09/12)${p.lub.obs ? ` (${esc(p.lub.obs)})` : ""}</span></li>
+        <li><span>Desafio Fórmula 1</span><span>${p.f1}º lugar (29/11)</span></li>
+      </ul>
+      <ul class="acoes-mini">${minhas.map(a => `<li><span class="bolinha" style="background:${FRENTES[a.frente].cor};margin-top:7px"></span><span>${a.posto === "rede" ? "Rede: " : ""}${esc(a.texto)} <span style="color:var(--nevoa)">(${listaNomes(a.resp)}${feitas[a.id] ? ", realizada" : ""})</span></span></li>`).join("")}</ul>
+    </div>`;
+}
+const avisarDetalhe = () => window.dispatchEvent(new CustomEvent("pes:detalhe"));
+
+/* ---------- Matriz posto x frente ---------- */
+const elMatriz = document.getElementById("matriz");
+function pintarMatriz() {
+  let h = `<div class="mz-cab"></div>` + ORDEM_FRENTES.map(f => `<div class="mz-cab" title="${FRENTES[f].nome}"><span class="bolinha" style="background:${FRENTES[f].cor}"></span><span class="longo">${FRENTES[f].nome}</span><span class="curto" aria-hidden="true">${FRENTES[f].curto}</span></div>`).join("");
+  TODOS_POSTOS.forEach(p => {
+    h += `<div class="mz-posto">${esc(p.nome)}</div>`;
+    ORDEM_FRENTES.forEach(f => {
+      const as = ACOES.filter(a => a.posto === p.id && a.frente === f);
+      if (!as.length) { h += `<div class="mz-cel mz-vazio" aria-hidden="true"></div>`; return; }
+      const fe = as.filter(a => feitas[a.id]).length;
+      const ativo = filtro.posto === p.id && filtro.frente === f;
+      h += `<button class="mz-cel${ativo ? " ativo" : ""}" data-posto="${p.id}" data-frente="${f}" style="color:${FRENTES[f].cor}"
+        aria-label="${esc(p.nome)}, ${FRENTES[f].nome}: ${as.length} ${as.length > 1 ? "ações" : "ação"}, ${fe} realizada${fe === 1 ? "" : "s"}"
+        data-dica="${esc(p.nome)}, ${FRENTES[f].nome}: ${as.map(a => esc(a.texto)).join("; ")}">
+        ${as.map(a => `<span class="quad${feitas[a.id] ? " feito" : ""}"></span>`).join("")}</button>`;
+    });
+  });
+  elMatriz.innerHTML = h;
+}
+elMatriz.addEventListener("click", e => {
+  const b = e.target.closest("button.mz-cel"); if (!b) return;
+  const mesmo = filtro.posto === b.dataset.posto && filtro.frente === b.dataset.frente;
+  filtro.posto = mesmo ? "" : b.dataset.posto;
+  filtro.frente = mesmo ? "" : b.dataset.frente;
+  filtro.resp = "";
+  sincronizarFiltros(); pintarTudo();
+  if (!mesmo) rolarPara("#acoes");
+});
+
+/* ---------- Responsáveis ---------- */
+const PESSOAS = ["Eliene", "Denis", "Cayo", "Pedro", "Guilherme"];
+const elResp = document.getElementById("responsaveis");
+function pintarResp() {
+  const maxN = Math.max(...PESSOAS.map(pe => ACOES.filter(a => a.resp.includes(pe)).length));
+  elResp.innerHTML = PESSOAS.map(pe => {
+    const as = ACOES.filter(a => a.resp.includes(pe)).sort((a, b) => ORDEM_FRENTES.indexOf(a.frente) - ORDEM_FRENTES.indexOf(b.frente));
+    const fe = as.filter(a => feitas[a.id]).length;
+    const w = `calc((100% - ${(maxN - 1) * 2}px) / ${maxN})`;
+    return `<button class="resp${filtro.resp === pe ? " ativo" : ""}" data-resp="${pe}" aria-pressed="${filtro.resp === pe}"
+      aria-label="${pe}: ${as.length} ações, ${fe} realizadas">
+      <span class="resp-nome">${pe}</span>
+      <span class="resp-barra">${as.map(a => `<span class="${feitas[a.id] ? "feito" : ""}" style="color:${FRENTES[a.frente].cor};width:${w}" data-dica="${esc(nomePosto(a.posto))}: ${esc(a.texto)}"></span>`).join("")}</span>
+      <span class="resp-n">${fe} de ${as.length}</span>
+    </button>`;
+  }).join("");
+}
+elResp.addEventListener("click", e => {
+  const b = e.target.closest(".resp"); if (!b) return;
+  filtro.resp = filtro.resp === b.dataset.resp ? "" : b.dataset.resp;
+  sincronizarFiltros(); pintarTudo();
+});
+
+/* ---------- Filtros ---------- */
+const fPosto = document.getElementById("f-posto");
+const fResp = document.getElementById("f-resp");
+const fFrente = document.getElementById("f-frente");
+const fStatus = document.getElementById("f-status");
+fPosto.innerHTML = `<option value="">Todos</option>` + TODOS_POSTOS.map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join("");
+fResp.innerHTML = `<option value="">Todos</option>` + PESSOAS.map(p => `<option>${p}</option>`).join("");
+fFrente.innerHTML = ORDEM_FRENTES.map(f => `<button class="chip" data-frente="${f}" aria-pressed="false"><span class="bolinha" style="background:${FRENTES[f].cor}"></span>${FRENTES[f].nome}</button>`).join("");
+fStatus.innerHTML = [["todas", "Todas"], ["pendentes", "Pendentes"], ["feitas", "Realizadas"]].map(([v, t]) => `<button class="chip" data-status="${v}" aria-pressed="false">${t}</button>`).join("");
+function sincronizarFiltros() {
+  fPosto.value = filtro.posto; fResp.value = filtro.resp;
+  fFrente.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.frente === filtro.frente));
+  fStatus.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.status === filtro.status));
+}
+fPosto.addEventListener("change", () => { filtro.posto = fPosto.value; pintarTudo(); });
+fResp.addEventListener("change", () => { filtro.resp = fResp.value; pintarTudo(); });
+fFrente.addEventListener("click", e => { const c = e.target.closest(".chip"); if (!c) return; filtro.frente = filtro.frente === c.dataset.frente ? "" : c.dataset.frente; sincronizarFiltros(); pintarTudo(); });
+fStatus.addEventListener("click", e => { const c = e.target.closest(".chip"); if (!c) return; filtro.status = c.dataset.status; sincronizarFiltros(); pintarTudo(); });
+document.getElementById("limpar").addEventListener("click", () => { Object.assign(filtro, { posto: "", resp: "", frente: "", status: "todas" }); sincronizarFiltros(); pintarTudo(); });
+
+/* ---------- Lista de ações ---------- */
+const elLista = document.getElementById("lista");
+const ICON_OK = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="#0E1C2E" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ICON_SETA = `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 5l4.5 4.5L11.5 5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
+function textoPrazo(a) {
+  if (!a.prazo) return { txt: "Sem prazo", cls: "" };
+  const d = diasAte(new Date(a.prazo + "T00:00:00"));
+  const data = a.prazo.slice(8, 10) + "/" + a.prazo.slice(5, 7);
+  if (feitas[a.id]) return { txt: data, cls: "" };
+  if (d < 0) return { txt: `${data}, vencido`, cls: "urgente" };
+  return { txt: `${data}, ${d === 0 ? "hoje" : d === 1 ? "amanhã" : "em " + d + " dias"}`, cls: d <= 5 ? "urgente" : "" };
+}
+function textoPontos(a) {
+  const at = atrib[a.id];
+  if (at.pts) return { v: n(at.pts), s: at.postos.length > 1 ? `em ${at.postos.length} postos` : "pontos em jogo" };
+  if (a.alcance === "indireto") return { v: "–", s: "efeito indireto" };
+  const dono = (cobre[a.posto] && cobre[a.posto][a.comp] || [])[0];
+  return { v: "–", s: dono && dono !== a.id ? `já na ação ${dono}` : "componente cheio" };
+}
+function passa(a) {
+  if (filtro.posto && a.posto !== filtro.posto) return false;
+  if (filtro.resp && !a.resp.includes(filtro.resp)) return false;
+  if (filtro.frente && a.frente !== filtro.frente) return false;
+  if (filtro.status === "feitas" && !feitas[a.id]) return false;
+  if (filtro.status === "pendentes" && feitas[a.id]) return false;
+  return true;
+}
+function pintarLista() {
+  const vis = ACOES.filter(passa);
+  const partes = [];
+  if (filtro.posto) partes.push(nomePosto(filtro.posto));
+  if (filtro.frente) partes.push(FRENTES[filtro.frente].nome);
+  if (filtro.resp) partes.push(filtro.resp);
+  if (filtro.status !== "todas") partes.push(filtro.status === "feitas" ? "realizadas" : "pendentes");
+  document.getElementById("contagem").textContent = `Mostrando ${vis.length} de ${ACOES.length} ações${partes.length ? " (" + partes.join(", ") + ")" : ""}.`;
+  if (!vis.length) {
+    elLista.innerHTML = `<li class="vazio-lista">Nenhuma ação com esses filtros. Use Limpar filtros para ver as 14.</li>`;
+    return;
+  }
+  elLista.innerHTML = vis.map(a => {
+    const f = FRENTES[a.frente], pr = textoPrazo(a), pt = textoPontos(a), ab = abertas.has(a.id);
+    const quando = feitas[a.id] ? `Marcada como realizada${feitas[a.id] === "sem data" ? (modo === "planilha" ? " direto na planilha" : "") : feitas[a.id] !== true ? " em " + esc(feitas[a.id]) : ""}${porNome[a.id] ? " por " + esc(porNome[a.id]) : ""}<span data-por="${esc(quem[a.id] || "")}"></span>.` : "";
+    return `<li class="acao${feitas[a.id] ? " feita" : ""}">
+      <div class="acao-linha">
+        <button class="marcar" data-id="${a.id}" aria-pressed="${!!feitas[a.id]}"${modo === "carregando" || modo === "leitura" ? ' aria-disabled="true"' : ""} aria-label="Marcar como realizada: ${esc(a.texto)}">${ICON_OK}</button>
+        <div class="acao-texto"><small>${esc(nomePosto(a.posto))}, ação ${a.id}<span class="so-movel">, ${f.nome}, ${listaNomes(a.resp)}</span></small><span>${esc(a.texto)}</span></div>
+        <span class="tag"><span class="bolinha" style="background:${f.cor}"></span>${f.nome}</span>
+        <span class="resp-txt">${listaNomes(a.resp)}</span>
+        <span class="pts">${pt.v}<small>${pt.s}</small></span>
+        <span class="prazo ${pr.cls}">${pr.txt}</span>
+        <button class="abrir" data-id="${a.id}" aria-expanded="${ab}" aria-controls="extra-${a.id}" aria-label="Detalhes da ação ${a.id}">${ICON_SETA}</button>
+      </div>
+      <div class="acao-extra" id="extra-${a.id}" ${ab ? "" : "hidden"}>
+        <div><span class="rot">Contexto no CS Online</span><p>${esc(a.ctx)}</p>${quando ? `<p style="color:var(--nevoa)">${quando}</p>` : ""}</div>
+        <div><span class="rot">Na planilha, linha ${a.linha}</span><div class="original">${esc(a.original.trim())}</div>
+          <p style="margin-top:8px;color:var(--nevoa)">Responsável: ${listaNomes(a.resp)}. ${pr.txt === "Sem prazo" ? "Sem prazo na planilha." : "Prazo: " + pr.txt + "."}</p></div>
+      </div>
+    </li>`;
+  }).join("");
+  preencherNomes();
+}
+elLista.addEventListener("click", e => {
+  const m = e.target.closest(".marcar");
+  if (m) {
+    const id = +m.dataset.id;
+    if (!alternarAcao(id)) return;
+    pintarTudo(); pintarFeitas();
+    const nova = elLista.querySelector(`.marcar[data-id="${id}"]`);
+    if (nova) { nova.focus({ preventScroll: true }); if (feitas[id]) nova.classList.add("pulso"); }
+    avisar(compartilhado() ? (feitas[id] ? `Ação ${id} marcada para todos.` : `Ação ${id} voltou para pendente para todos.`)
+      : !podeSalvar ? "Marcação feita, mas não fica salva neste jeito de abrir o arquivo."
+      : feitas[id] ? `Ação ${id} marcada como realizada e salva.` : `Ação ${id} voltou para pendente.`);
+    window.dispatchEvent(new CustomEvent("pes:marcada", { detail: { id, feita: !!feitas[id] } }));
+    return;
+  }
+  const ab = e.target.closest(".abrir");
+  if (ab) {
+    const id = +ab.dataset.id;
+    abertas.has(id) ? abertas.delete(id) : abertas.add(id);
+    const box = document.getElementById("extra-" + id);
+    box.hidden = !abertas.has(id);
+    ab.setAttribute("aria-expanded", abertas.has(id));
+    window.dispatchEvent(new CustomEvent("pes:abriu", { detail: { id, aberta: abertas.has(id) } }));
+  }
+});
+
+document.getElementById("copiar").addEventListener("click", async () => {
+  const linhas = [];
+  for (let l = 3; l <= 22; l++) { const a = ACOES.find(x => x.linha === l); linhas.push(a && feitas[a.id] ? "SIM" : ""); }
+  const txt = linhas.join("\n");
+  try { await navigator.clipboard.writeText(txt); }
+  catch (e) {
+    const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e2) {} ta.remove();
+  }
+  avisar(`Coluna copiada com ${nFeitas()} SIM. Cole na célula G3 da planilha.`);
+});
+const btnDesmarcar = document.getElementById("desmarcar");
+let armado = null;
+const desarmar = () => { clearTimeout(armado); armado = null; btnDesmarcar.textContent = "Desmarcar tudo"; btnDesmarcar.classList.remove("perigo"); };
+btnDesmarcar.addEventListener("click", () => {
+  const qtd = nFeitas();
+  if (!qtd) { avisar("Nenhuma ação estava marcada."); return; }
+  if (bloqueado()) return;
+  if (pedeNome() && !meuNome) { pedirNome(); return; }
+  /* primeiro clique arma, segundo clique (em até 4 s) confirma */
+  if (!armado) {
+    btnDesmarcar.textContent = `Confirmar: desmarcar ${qtd} ${qtd === 1 ? "ação" : "ações"}`;
+    btnDesmarcar.classList.add("perigo");
+    armado = setTimeout(desarmar, 4000);
+    return;
+  }
+  desarmar();
+  Object.keys(feitas).map(Number).forEach(id => {
+    const antes = feitas[id]; delete feitas[id]; delete quem[id];
+    if (modo === "nuvem") gravarNuvem(id, false, antes);
+    else if (modo === "planilha") gravarPlanilha(id, false, antes);
+    else if (modo === "supabase") gravarSupabase(id, false, antes);
+  });
+  if (!compartilhado()) salvarLocal();
+  pintarTudo(); pintarFeitas();
+  avisar(compartilhado() ? "Todas as ações voltaram para pendente para todos." : "Todas as ações voltaram para pendente.");
+});
+
+/* ---------- Lubrificantes ---------- */
+(() => {
+  const d = diasAte(PRAZO_LUB);
+  const fechados = POSTOS.filter(p => p.pontos[3] >= COMPS[3].max);
+  const abertos = POSTOS.filter(p => p.pontos[3] < COMPS[3].max);
+  const somaMeta = POSTOS.reduce((s, p) => s + (p.lub.meta || 0), 0);
+  const somaDez = POSTOS.reduce((s, p) => s + (p.lub.dez || 0), 0);
+  const prazo = d > 1 ? "faltam " + d + " dias" : d === 1 ? "falta 1 dia" : d === 0 ? "é hoje" : "prazo vencido";
+  document.getElementById("lub-desc").textContent =
+    `A ação da Rede pede o envio até 15/12 (${prazo}). ` +
+    (fechados.length ? `${listaNomes(fechados.map(p => p.nome))} ${fechados.length > 1 ? "já fecharam" : "já fechou"} a meta de hoje. Nos outros ${abertos.length}, ` : "Nos seis postos, ") +
+    `fechar a meta vale até ${n(atrib[11].pts)} pontos${abertos.length && abertos.every(p => /sem compra/.test(p.lub.obs || "")) ? ", e nenhum deles teve compra lançada desde 30/11" : ""}. Litros do CS Online de 09/12.`;
+  const max = Math.max(1, ...POSTOS.map(p => p.lub.dez || 0));
+  const ord = [...POSTOS].sort((a, b) => (b.lub.dez ?? -1) - (a.lub.dez ?? -1));
+  const txtMeta = p => p.lub.meta ? n(p.lub.meta) + " L" : "Fechada";
+  const txtDez = p => p.lub.dez == null ? "Sem dado" : p.lub.dez === 0 ? "Elegível" : n(p.lub.dez) + " L";
+  const dicaLub = p => `${p.nome}: ${p.lub.meta ? n(p.lub.meta) + " L fecham a meta de hoje" : "meta de hoje fechada"}; ${p.lub.dez == null ? "pré-requisito até 31/12 sem dado novo" : p.lub.dez === 0 ? "pré-requisito de dezembro fechado" : n(p.lub.dez) + " L até 31/12"}${p.lub.obs ? " (" + p.lub.obs + ")" : ""}`;
+  document.getElementById("lub").innerHTML = ord.map(p => `
+    <div class="lub-row${p.lub.meta ? "" : " fechado"}" data-dica="${esc(dicaLub(p))}" tabindex="0" aria-label="${esc(dicaLub(p))}">
+      <span>${esc(p.nome)}</span>
+      <span class="lub-pista"><span class="lub-dez" style="width:${(p.lub.dez || 0) / max * 100}%"></span><span class="lub-meta" style="width:${(p.lub.meta || 0) / max * 100}%"></span></span>
+      <span class="num">${txtMeta(p)}</span><span class="num${p.lub.dez === 0 ? " ok" : ""}">${txtDez(p)}</span>
+    </div>`).join("") + `
+    <div class="lub-row soma"><span>Seis postos</span><span></span><span class="num">${n(somaMeta)} L</span><span class="num">${n(somaDez)} L</span></div>`;
+})();
+
+/* ---------- Shell Box ---------- */
+document.getElementById("trilha").innerHTML = `<span class="trilha-linha" aria-hidden="true"></span>` + ETAPAS_SB.map((nome, i) => {
+  const ps = POSTOS.filter(p => p.sb.etapa === i + 1);
+  return `<div class="etapa${ps.length ? " tem" : ""}">
+    <span class="etapa-no"></span>
+    <div class="etapa-nome"><b>Etapa ${i + 1}</b>${nome}</div>
+    <div class="etapa-postos">${ps.map(p => `<div class="sbposto">${esc(p.nome)}<small>${esc(p.sb.nota)}</small></div>`).join("")}</div>
+  </div>`;
+}).join("");
+
+/* ---------- Fora do plano ---------- */
+document.getElementById("fora-desc").textContent =
+  `Componentes com pontos faltando que nenhuma ação do plano ataca: ${n(TOT.fora)} pontos nos seis postos. Mesmo somando tudo isso ao plano, a média do grupo chegaria a cerca de ${n(mediaComTudo)}: os outros 7 postos do grupo também precisam entrar na conta para passar de 650.`;
+document.getElementById("fora").innerHTML = foraItens.sort((a, b) => b.gap - a.gap).map(f => `
+  <li class="fora-item">
+    <span>${esc(f.posto.nome)}</span>
+    <span class="fora-comp">${COMPS[f.comp].nome}, ${f.posto.pontos[f.comp]} de ${COMPS[f.comp].max}</span>
+    <span class="fora-obs">${esc(NOTAS_FORA[f.posto.id + ":" + f.comp] || "")}</span>
+    <span class="num" data-valor="${f.gap}">${n(f.gap)}</span>
+  </li>`).join("");
+
+/* ---------- Dica flutuante ---------- */
+const dica = document.getElementById("dica");
+function mostrarDica(alvo, x, y) {
+  dica.textContent = alvo.dataset.dica;
+  dica.classList.add("on");
+  const w = dica.offsetWidth, h = dica.offsetHeight;
+  let left = x + 16, top = y - h - 14;
+  if (left + w > innerWidth - 8) left = x - w - 16;
+  if (top < 8) top = y + 20;
+  dica.style.left = Math.max(8, left) + "px"; dica.style.top = top + "px";
+}
+document.addEventListener("mousemove", e => {
+  const alvo = e.target.closest("[data-dica]");
+  if (alvo) mostrarDica(alvo, e.clientX, e.clientY); else dica.classList.remove("on");
+});
+document.addEventListener("focusin", e => {
+  const alvo = e.target.closest("[data-dica]");
+  if (alvo && alvo.matches(":focus-visible")) { const r = alvo.getBoundingClientRect(); mostrarDica(alvo, r.left + Math.min(r.width / 2, 120), r.top); }
+});
+document.addEventListener("focusout", () => dica.classList.remove("on"));
+document.addEventListener("scroll", () => dica.classList.remove("on"), { passive: true });
+
+let tAviso;
+function avisar(t) {
+  const el = document.getElementById("aviso");
+  el.textContent = t; el.classList.add("on");
+  clearTimeout(tAviso); tAviso = setTimeout(() => el.classList.remove("on"), 2600);
+}
+
+/* ---------- Início ---------- */
+function pintarTudo() { pintarMatriz(); pintarResp(); pintarLista(); pintarDetalhe(); }
+sincronizarFiltros();
+pintarPontos();
+pintarTudo();
+pintarEstadoSalvo();
+pintarVisores(false);
+
+/* API usada pela coreografia (GSAP) e pela cena 3D (Three.js) */
+window.PES = {
+  POSTOS, resumo, TOT, GRUPO, n, nf2,
+  pintarVisores,
+  selecionar(id) { postoSel = id; pintarPontos(); pintarDetalhe(); avisarDetalhe(); }
+};
+
+/* ---------- Banco compartilhado (só quando a página está publicada no claude.ai) ---------- */
+if (hospedada) (async () => {
+  const voltarLocal = estado => { modo = estado; feitas = feitasLocal; pintarTudo(); pintarFeitas(); pintarEstadoSalvo(); };
+  try {
+    const [d, u] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    usuario = u;
+    if (!d) { voltarLocal("local"); return; }
+    db = d;
+    if (u) {
+      try { meuId = (await u.id()) || ""; } catch (e) {}
+      try { if ((await u.can("data.write")) === false) podeEscrever = false; } catch (e) {}
+    }
+    /* se o banco não responder em 10 s, segue no navegador */
+    const limite = setTimeout(() => { if (modo === "carregando") voltarLocal("erro"); }, 10000);
+    db.collection("acoes").onSnapshot(snap => {
+      clearTimeout(limite);
+      const novo = {};
+      let ultimo = "";
+      Object.keys(quem).forEach(k => delete quem[k]);
+      (snap.docs || []).forEach(doc => {
+        const v = doc.data() || {};
+        const id = Number(v.acao);
+        if (v.feita !== true || !ACOES.some(a => a.id === id)) return;
+        const dt = new Date(v.em);
+        novo[id] = isNaN(dt) ? "sem data" : dataCurta(dt);
+        quem[id] = typeof v.por === "string" ? v.por : "";
+        if (typeof v.em === "string" && v.em > ultimo) ultimo = v.em;
+      });
+      feitas = novo;
+      salvoEm = ultimo || null;
+      if (modo !== "leitura") modo = podeEscrever ? "nuvem" : "leitura";
+      pintarTudo(); pintarFeitas(); pintarEstadoSalvo();
+    }, () => { clearTimeout(limite); voltarLocal("erro"); });
+  } catch (e) { voltarLocal("erro"); }
+})();
+
+/* ---------- Caixa "quem está marcando" (modos planilha e Supabase) ---------- */
+function prepararNome() {
+  document.getElementById("quem-opcoes").innerHTML = PESSOAS.map(p => `<button class="chip" data-nome="${p}" aria-pressed="false">${p}</button>`).join("");
+  document.getElementById("quem-opcoes").addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    document.querySelectorAll("#quem-opcoes .chip").forEach(x => x.setAttribute("aria-pressed", x === b));
+    document.getElementById("quem-outro").value = "";
+  });
+  document.getElementById("quem-ok").addEventListener("click", () => fecharNome(true));
+  document.getElementById("quem-cancelar").addEventListener("click", () => fecharNome(false));
+  document.getElementById("quem-marca").addEventListener("keydown", e => { if (e.key === "Escape") fecharNome(false); if (e.key === "Enter" && e.target.id === "quem-outro") fecharNome(true); });
+  document.getElementById("trocar-nome").hidden = false;
+  document.getElementById("trocar-nome").addEventListener("click", () => pedirNome());
+  /* os checks já ficam guardados para todos: o botão de copiar a coluna sai de cena */
+  document.getElementById("copiar").hidden = true;
+  document.getElementById("copiar-nota").hidden = true;
+}
+
+/* ---------- Planilha do Google (quando a página roda como app da web da planilha) ---------- */
+if (naPlanilha) {
+  prepararNome();
+  lerPlanilha(true);
+  setInterval(() => { if (!document.hidden) lerPlanilha(false); }, 30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) lerPlanilha(false); });
+}
+
+/* ---------- Supabase (quando a página tem URL e chave do projeto) ---------- */
+if (usaSupabase) {
+  prepararNome();
+  const s = document.createElement("script");
+  s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js";
+  s.onload = iniciarSupabase;
+  s.onerror = () => { modo = "erro"; feitas = feitasLocal; pintarTudo(); pintarFeitas(); pintarEstadoSalvo(); };
+  document.head.appendChild(s);
+}
+})();
+</script>
+
+<script>
+/* =====================================================================
+   B. COREOGRAFIA (GSAP + ScrollTrigger + ScrollSmoother + SplitText)
+   ===================================================================== */
+(() => {
+"use strict";
+const html = document.documentElement;
+const E = window.CENA;
+const PES = window.PES;
+const reduzir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FINAL = { hoje: 1, plano: 1, fora: 1, p650: 1, foco: 0, orbita: .6, altura: .6, ambiente: 0, rotulos: 1 };
+
+/* Sem GSAP (CDN bloqueada) ou com movimento reduzido: tudo aparece pronto, sem animação */
+if (!window.gsap || !window.ScrollTrigger || reduzir) {
+  Object.assign(E, FINAL);
+  html.classList.add("pronto");
+  PES.pintarVisores(false);
+  return;
+}
+
+gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText);
+html.classList.add("movimento");
+
+/* ---------- Rolagem suave (desligada no toque, onde a rolagem nativa é melhor) ---------- */
+const smoother = ScrollSmoother.create({ wrapper: "#smooth-wrapper", content: "#smooth-content", smooth: 1.15, effects: false, smoothTouch: 0 });
+window.PES_ROLAR = sel => smoother.scrollTo(sel, true, "top 80px");
+document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener("click", e => {
+  const alvo = a.getAttribute("href");
+  if (alvo.length < 2 || !document.querySelector(alvo)) return;
+  e.preventDefault();
+  smoother.scrollTo(alvo === "#topo" ? 0 : alvo, true, "top 80px");
+}));
+
+/* Estados iniciais do que entra na abertura (antes de liberar a revelação segura) */
+gsap.set("[data-intro]:not(h1)", { autoAlpha: 0 });
+const tituloSplit = SplitText.create("#t-hero", { type: "chars,words", mask: "chars" });
+gsap.set(tituloSplit.chars, { yPercent: 115 });
+html.classList.add("pronto");
+
+/* ---------- 1. Abertura: a cobertura acende, o título sobe, as colunas crescem ---------- */
+function abertura() {
+  const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+  tl.fromTo(".cobertura", { yPercent: -110, autoAlpha: 1 }, { yPercent: 0, duration: 1.1 })
+    .to(tituloSplit.chars, { yPercent: 0, duration: 1.3, stagger: .028 }, "-=.7")
+    .to("#lead", { autoAlpha: 1, duration: 1 }, "-=1")
+    .from("#lead", { y: 26, duration: 1.2 }, "<")
+    .to(".fonte-curta", { autoAlpha: 1, duration: .8 }, "-=.9")
+    .to(E, { hoje: 1, duration: 2.4, ease: "power3.inOut" }, "-=1.4")
+    .to(".visor", { autoAlpha: 1, duration: .9, stagger: .12 }, "-=1.9")
+    .from(".visor", { y: 34, duration: 1.1, stagger: .12 }, "<")
+    .add(() => { PES.pintarVisores(true); document.querySelectorAll(".visor").forEach(v => v.classList.add("ligado")); }, "<.15")
+    .to(E, { rotulos: 1, duration: 1, ease: "power2.out" }, "-=.8")
+    .to(".rolar-dica", { autoAlpha: 1, duration: .8 }, "-=.6");
+  return tl;
+}
+
+/* ---------- 2. Saída da abertura: as colunas vão para o centro ---------- */
+gsap.to(E, { foco: 1, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+gsap.to(".hero .wrap", { yPercent: -14, opacity: .25, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom 15%", scrub: true } });
+
+/* ---------- 3. História em 3D: seção fixada, quatro passos ---------- */
+const passos = gsap.utils.toArray(".passo");
+const entra = { autoAlpha: 1, y: 0, duration: .55, ease: "power3.out" };
+const sai = { autoAlpha: 0, y: -46, duration: .45, ease: "power2.in" };
+gsap.set(passos, { y: 46 });
+const tlH = gsap.timeline({
+  scrollTrigger: {
+    trigger: ".historia", start: "top top", end: () => "+=" + innerHeight * 3.4,
+    scrub: 1, pin: true, anticipatePin: 1, invalidateOnRefresh: true,
+    onUpdate: s => gsap.set(".historia-barra span", { scaleY: s.progress })
+  }
+});
+/* cada passo: o cartão anterior sai, o próximo entra logo depois, e a cena muda junto */
+tlH.to(passos[0], entra)
+   .to(E, { orbita: .22, duration: 1 }, "<")
+   .to(passos[0], sai, "+=.45")
+   .to(passos[1], entra, "-=.05")
+   .to(E, { plano: 1, orbita: .48, altura: .15, duration: 1.3, ease: "power2.inOut" }, "<")
+   .to(passos[1], sai, "+=.35")
+   .to(passos[2], entra, "-=.05")
+   .to(E, { fora: 1, p650: 1, orbita: .72, altura: .55, duration: 1.3, ease: "power2.inOut" }, "<")
+   .to(passos[2], sai, "+=.35")
+   .to(passos[3], entra, "-=.05")
+   .to(E, { orbita: 1, altura: 1, duration: 1.3, ease: "power2.inOut" }, "<")
+   .to({}, { duration: .6 });
+
+/* ---------- 4. As colunas afundam na pista quando o painel começa ---------- */
+gsap.to(E, { ambiente: 1, ease: "none", scrollTrigger: { trigger: "main", start: "top 90%", end: "top 20%", scrub: true } });
+
+/* ---------- 5. Navegação: compacta, barra de progresso, seção ativa ---------- */
+ScrollTrigger.create({ start: 80, end: "max", onToggle: s => html.classList.toggle("compacta", s.isActive) });
+gsap.to(".nav-progresso", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: .3 } });
+document.querySelectorAll(".nav-links a").forEach(a => {
+  const sec = document.querySelector(a.getAttribute("href"));
+  if (sec) ScrollTrigger.create({ trigger: sec, start: "top 55%", end: "bottom 45%", onToggle: s => a.classList.toggle("ativo", s.isActive) });
+});
+
+/* ---------- 6. Painéis: entram, acendem e animam seus gráficos ---------- */
+/* revela uma vez; o que ficar pendente perto do fim da página roda quando a rolagem chega ao final */
+const pendentes = new Set();
+const revelar = (gatilho, aoEntrar, inicio = "top 82%") => {
+  let feito = false;
+  const rodar = () => { if (feito) return; feito = true; pendentes.delete(rodar); aoEntrar(); };
+  pendentes.add(rodar);
+  ScrollTrigger.create({ trigger: gatilho, start: inicio, once: true, onEnter: rodar });
+};
+ScrollTrigger.create({ start: () => ScrollTrigger.maxScroll(window) - 4, end: "max", onEnter: () => [...pendentes].forEach(f => f()) });
+const conta = (el, dur = 1.4) => {
+  const alvo = +el.dataset.valor, o = { v: 0 };
+  gsap.to(o, { v: alvo, duration: dur, ease: "power3.out", onUpdate: () => { el.textContent = PES.n(Math.round(o.v)); } });
+};
+const q = s => document.querySelectorAll(s);
+
+gsap.utils.toArray(".painel").forEach(p => {
+  gsap.set(p, { autoAlpha: 0, y: 80, scale: .985 });
+  const h2 = p.querySelector("h2");
+  const sp = h2 ? SplitText.create(h2, { type: "words", mask: "words" }) : null;
+  if (sp) gsap.set(sp.words, { yPercent: 110 });
+  revelar(p, () => {
+    gsap.to(p, { autoAlpha: 1, y: 0, scale: 1, duration: 1.3, ease: "expo.out" });
+    if (sp) gsap.to(sp.words, { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: .05, delay: .15 });
+    p.classList.add("aceso");
+  }, "top 88%");
+});
+
+/* Pontos por posto: as barras enchem como um tanque */
+gsap.set("#pontos-linhas .seg", { scaleX: 0 });
+gsap.set("#pontos-linhas .l650", { scaleY: 0 });
+revelar("#s-pontos", () => {
+  q("#pontos-linhas .pl-row").forEach((row, i) => {
+    const segs = row.querySelectorAll(".seg");
+    gsap.to(segs, { scaleX: 1, duration: .75, ease: "power2.inOut", stagger: .55, delay: .35 + i * .09 });
+  });
+  gsap.to(q("#pontos-linhas .l650"), { scaleY: 1, duration: .6, ease: "back.out(3)", stagger: .06, delay: 1.6 });
+  q("#totais .cifra").forEach((c, i) => gsap.delayedCall(.5 + i * .15, () => conta(c)));
+}, "top 70%");
+
+/* Matriz: as células aparecem em onda a partir do canto */
+gsap.set("#matriz .mz-cel", { autoAlpha: 0, scale: .6 });
+revelar("#s-mapa", () => gsap.to(q("#matriz .mz-cel"), { autoAlpha: 1, scale: 1, duration: .6, ease: "back.out(2)", stagger: { amount: .8, grid: [7, 5], from: "start" }, delay: .3 }), "top 72%");
+
+/* Responsáveis: cada bloco é uma ação */
+gsap.set("#responsaveis .resp-barra span", { scaleX: 0 });
+revelar("#s-resp", () => gsap.to(q("#responsaveis .resp-barra span"), { scaleX: 1, duration: .5, ease: "power3.out", stagger: .045, delay: .35 }), "top 72%");
+
+/* Lista de ações */
+gsap.set(["#acoes .filtro", "#limpar"], { autoAlpha: 0, y: 18 });
+gsap.set("#lista .acao", { autoAlpha: 0, x: -26 });
+revelar("#acoes", () => {
+  gsap.to(q("#acoes .filtro, #limpar"), { autoAlpha: 1, y: 0, duration: .7, ease: "power3.out", stagger: .07, delay: .3 });
+  gsap.to(q("#lista .acao"), { autoAlpha: 1, x: 0, duration: .7, ease: "power3.out", stagger: .045, delay: .45 });
+}, "top 75%");
+
+/* Lubrificantes */
+gsap.set("#lub .lub-pista span", { scaleX: 0 });
+revelar("#s-lub", () => gsap.to(q("#lub .lub-pista span"), { scaleX: 1, duration: 1, ease: "power3.inOut", stagger: .07, delay: .35 }), "top 72%");
+
+/* Shell Box: a linha avança com a rolagem e cada etapa acende */
+gsap.fromTo("#trilha .trilha-linha", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: "#s-sb", start: "top 70%", end: "bottom 60%", scrub: .6 } });
+gsap.set("#trilha .etapa-no", { scale: 0 });
+gsap.set("#trilha .sbposto", { autoAlpha: 0, x: 24 });
+revelar("#s-sb", () => {
+  gsap.to(q("#trilha .etapa-no"), { scale: 1, duration: .6, ease: "back.out(3)", stagger: .14, delay: .3 });
+  gsap.to(q("#trilha .sbposto"), { autoAlpha: 1, x: 0, duration: .7, ease: "power3.out", stagger: .1, delay: .6 });
+}, "top 72%");
+
+/* Fora do plano */
+gsap.set("#fora .fora-item", { autoAlpha: 0, y: 22 });
+revelar("#s-fora", () => {
+  gsap.to(q("#fora .fora-item"), { autoAlpha: 1, y: 0, duration: .7, ease: "power3.out", stagger: .06, delay: .3 });
+  q("#fora .num").forEach((c, i) => gsap.delayedCall(.4 + i * .06, () => conta(c, 1)));
+}, "top 85%");
+
+gsap.set("footer p", { autoAlpha: 0, y: 20 });
+revelar("footer", () => gsap.to(q("footer p"), { autoAlpha: 1, y: 0, stagger: .1, duration: .8, ease: "power3.out" }), "top 96%");
+
+/* ---------- 7. Respostas às ações da pessoa ---------- */
+window.addEventListener("pes:detalhe", () => {
+  gsap.from("#detalhe h3, #detalhe .desc", { autoAlpha: 0, y: 12, duration: .5, ease: "power3.out", stagger: .05 });
+  gsap.from("#detalhe .comp-trilho span", { scaleX: 0, duration: .7, ease: "power3.out", stagger: .03 });
+  gsap.from("#detalhe .fatos li", { autoAlpha: 0, x: 16, duration: .5, ease: "power3.out", stagger: .04 });
+});
+window.addEventListener("pes:marcada", e => {
+  const v = document.querySelector(".visor");
+  v.classList.remove("pulso"); void v.offsetWidth; v.classList.add("pulso");
+  if (e.detail.feita) gsap.from(`#lista .marcar[data-id="${e.detail.id}"]`, { scale: .6, duration: .6, ease: "back.out(4)" });
+});
+window.addEventListener("pes:abriu", e => {
+  if (e.detail.aberta) gsap.from(`#extra-${e.detail.id} > div`, { autoAlpha: 0, y: -8, duration: .45, ease: "power3.out", stagger: .06 });
+  ScrollTrigger.refresh();
+});
+/* clique numa coluna 3D (disparado pela cena) */
+window.addEventListener("pes:torre", e => { PES.selecionar(e.detail.id); smoother.scrollTo("#detalhe", true, "top 120px"); });
+
+/* ---------- 8. Microinterações: cursor, botões magnéticos, luz nos painéis ---------- */
+if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  html.classList.add("cursor-custom");
+  const anel = document.querySelector(".cursor-anel"), ponto = document.querySelector(".cursor-ponto"), rot = document.querySelector(".cursor-rotulo");
+  gsap.set([anel, ponto], { xPercent: -50, yPercent: -50 });
+  const ax = gsap.quickTo(anel, "x", { duration: .45, ease: "power3" }), ay = gsap.quickTo(anel, "y", { duration: .45, ease: "power3" });
+  const px = gsap.quickTo(ponto, "x", { duration: .06 }), py = gsap.quickTo(ponto, "y", { duration: .06 });
+  const rx = gsap.quickTo(rot, "x", { duration: .3 }), ry = gsap.quickTo(rot, "y", { duration: .3 });
+  addEventListener("pointermove", e => {
+    ax(e.clientX); ay(e.clientY); px(e.clientX); py(e.clientY); rx(e.clientX); ry(e.clientY);
+    html.classList.toggle("cursor-ativo", !!e.target.closest("a, button, select, label, [data-dica], .comp"));
+  }, { passive: true });
+  document.addEventListener("mouseleave", () => gsap.to([anel, ponto], { autoAlpha: 0, duration: .2 }));
+  document.addEventListener("mouseenter", () => gsap.to([anel, ponto], { autoAlpha: 1, duration: .2 }));
+
+  document.querySelectorAll(".botao, .nav-links a, .marca").forEach(el => {
+    const xTo = gsap.quickTo(el, "x", { duration: .6, ease: "elastic.out(1, .4)" });
+    const yTo = gsap.quickTo(el, "y", { duration: .6, ease: "elastic.out(1, .4)" });
+    el.addEventListener("pointermove", e => {
+      const r = el.getBoundingClientRect();
+      xTo((e.clientX - r.left - r.width / 2) * .28); yTo((e.clientY - r.top - r.height / 2) * .38);
+    });
+    el.addEventListener("pointerleave", () => { xTo(0); yTo(0); });
+  });
+
+  document.addEventListener("pointermove", e => {
+    const p = e.target.closest(".painel, .passo"); if (!p) return;
+    const r = p.getBoundingClientRect();
+    p.style.setProperty("--mx", (e.clientX - r.left) + "px");
+    p.style.setProperty("--my", (e.clientY - r.top) + "px");
+  }, { passive: true });
+
+  /* inclinação leve nos visores da bomba */
+  document.querySelectorAll(".visor").forEach(v => {
+    const rX = gsap.quickTo(v, "rotationX", { duration: .6, ease: "power3" }), rY = gsap.quickTo(v, "rotationY", { duration: .6, ease: "power3" });
+    gsap.set(v, { transformPerspective: 700 });
+    v.addEventListener("pointermove", e => { const r = v.getBoundingClientRect(); rY(((e.clientX - r.left) / r.width - .5) * 10); rX(-((e.clientY - r.top) / r.height - .5) * 10); });
+    v.addEventListener("pointerleave", () => { rX(0); rY(0); });
+  });
+}
+
+/* Só começa depois que as fontes carregam, para o SplitText medir certo */
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => {
+  ScrollTrigger.refresh();
+  abertura();
+});
+addEventListener("load", () => ScrollTrigger.refresh());
+})();
+</script>
+
+<script type="module">
+/* =====================================================================
+   C. CENA 3D (Three.js): seis colunas de pontos sobre a pista à noite
+   ===================================================================== */
+import * as THREE from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+const PES = window.PES, E = window.CENA;
+const html = document.documentElement;
+const canvas = document.getElementById("cena");
+const reduzir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const toqueApenas = matchMedia("(hover: none)").matches;
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+} catch (err) {
+  html.classList.add("sem3d");
+  throw err;
+}
+const estreitoAgora = () => innerWidth / innerHeight < .95;
+renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth <= 720 ? 1.5 : 1.75));
+renderer.setSize(innerWidth, innerHeight);
+renderer.setClearColor(0x0B1828, 1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x0B1828, 16, 46);
+const camera = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, .1, 140);
+
+/* ---------- Luzes: céu noturno + luz quente da cobertura ---------- */
+scene.add(new THREE.HemisphereLight(0x8fb0d8, 0x08121e, .55));
+const luzCobertura = new THREE.DirectionalLight(0xfff0c8, 2.2); luzCobertura.position.set(-6, 14, 9); scene.add(luzCobertura);
+const contraluz = new THREE.DirectionalLight(0x3d6fb3, 1.4); contraluz.position.set(10, 5, -6); scene.add(contraluz);
+
+const AMARELO = new THREE.Color("#FBCE07");
+const H = 7;                      /* 1.000 pontos = 7 unidades de altura */
+const ALT650 = H * .65;
+
+/* Pedaços de shader do Three para neblina e saída de cor */
+const fogUni = THREE.UniformsLib.fog;
+const fimShader = `#include <tonemapping_fragment>
+#include <colorspace_fragment>
+#include <fog_fragment>`;
+
+/* ---------- Pista: asfalto com grade e uma onda de luz ---------- */
+const mundo = new THREE.Group(); scene.add(mundo);
+const pisoMat = new THREE.ShaderMaterial({
+  fog: true,
+  uniforms: THREE.UniformsUtils.merge([fogUni, {
+    uTempo: { value: 0 },
+    uBase: { value: new THREE.Color("#0A1626") },
+    uLinha: { value: new THREE.Color("#2B4563") },
+    uLuz: { value: AMARELO.clone() }
+  }]),
+  vertexShader: `
+    #include <fog_pars_vertex>
+    varying vec3 vW;
+    void main(){
+      vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz;
+      vec4 mvPosition = viewMatrix * w;
+      gl_Position = projectionMatrix * mvPosition;
+      #include <fog_vertex>
+    }`,
+  fragmentShader: `
+    #include <fog_pars_fragment>
+    uniform float uTempo; uniform vec3 uBase; uniform vec3 uLinha; uniform vec3 uLuz;
+    varying vec3 vW;
+    float grade(vec2 p, float esp){ vec2 q = p / esp; vec2 g = abs(fract(q - .5) - .5) / fwidth(q); return 1.0 - min(min(g.x, g.y), 1.0); }
+    void main(){
+      float g = grade(vW.xz, 1.0) * .22 + grade(vW.xz, 4.0) * .55;
+      float perto = smoothstep(32.0, 3.0, length(vW.xz));
+      vec3 col = uBase + uLinha * g * perto;
+      float centro = length(vW.xz - vec2(0.0, -0.6));
+      col += uLuz * .16 * smoothstep(11.0, 0.0, centro);
+      float onda = smoothstep(.45, 0.0, abs(centro - mod(uTempo * 2.4, 36.0))) * perto;
+      col += uLuz * onda * .10;
+      gl_FragColor = vec4(col, 1.0);
+      ${fimShader}
+    }`
+});
+const piso = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), pisoMat);
+piso.rotation.x = -Math.PI / 2;
+mundo.add(piso);
+
+/* ---------- Materiais das colunas ---------- */
+const geoCaixa = new THREE.BoxGeometry(1, 1, 1); geoCaixa.translate(0, .5, 0);
+const geoBordas = new THREE.EdgesGeometry(geoCaixa);
+
+/* listras do "em jogo": as mesmas do gráfico 2D, subindo devagar como combustível */
+const listraVert = `
+  #include <fog_pars_vertex>
+  varying vec3 vW;
+  void main(){
+    vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz;
+    vec4 mvPosition = viewMatrix * w;
+    gl_Position = projectionMatrix * mvPosition;
+    #include <fog_vertex>
+  }`;
+const listraFrag = `
+  #include <fog_pars_fragment>
+  uniform float uTempo; uniform vec3 uCor; uniform float uRealce;
+  varying vec3 vW;
+  void main(){
+    float s = vW.y * 3.4 + (vW.x + vW.z) * 2.3 - uTempo * .9;
+    float listra = smoothstep(.42, .5, fract(s)) - smoothstep(.92, 1.0, fract(s));
+    float a = listra * .62 + .05;
+    vec3 col = uCor * (.42 + listra * .5 + uRealce * .55);
+    gl_FragColor = vec4(col, a);
+    ${fimShader}
+  }`;
+
+/* textura de poça de luz (gradiente radial desenhado num canvas) */
+const poca = (() => {
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d"), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, "rgba(251,206,7,.9)"); gr.addColorStop(.35, "rgba(251,206,7,.25)"); gr.addColorStop(1, "rgba(251,206,7,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+
+/* ---------- As seis colunas ---------- */
+const torresGrupo = new THREE.Group(); mundo.add(torresGrupo);
+const torres = PES.POSTOS.map((p, i) => {
+  const r = PES.resumo[p.id];
+  const g = new THREE.Group(); torresGrupo.add(g);
+
+  const matHoje = new THREE.MeshStandardMaterial({ color: 0xFBCE07, emissive: 0xE0A800, emissiveIntensity: .16, roughness: .32, metalness: .15 });
+  const mHoje = new THREE.Mesh(geoCaixa, matHoje);
+  const topo = new THREE.Mesh(new THREE.BoxGeometry(1.06, .045, 1.06), new THREE.MeshBasicMaterial({ color: 0xFFF6C4 }));
+
+  const matPlano = new THREE.ShaderMaterial({
+    fog: true, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: THREE.UniformsUtils.merge([fogUni, { uTempo: { value: 0 }, uCor: { value: AMARELO.clone() }, uRealce: { value: 0 } }]),
+    vertexShader: listraVert, fragmentShader: listraFrag
+  });
+  const mPlano = new THREE.Mesh(geoCaixa, matPlano);
+  mPlano.add(new THREE.LineSegments(geoBordas, new THREE.LineBasicMaterial({ color: 0xFBCE07, transparent: true, opacity: .85 })));
+
+  const mFora = new THREE.Mesh(geoCaixa, new THREE.MeshStandardMaterial({ color: 0x3B4F66, transparent: true, opacity: .26, roughness: .15, metalness: .2, depthWrite: false }));
+  mFora.add(new THREE.LineSegments(geoBordas, new THREE.LineBasicMaterial({ color: 0x8aa0b8, transparent: true, opacity: .45 })));
+
+  const luz = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), new THREE.MeshBasicMaterial({ map: poca, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .55 }));
+  luz.rotation.x = -Math.PI / 2; luz.position.y = .02;
+
+  g.add(mHoje, topo, mPlano, mFora, luz);
+  [mHoje, mPlano, mFora].forEach(m => { m.userData.idx = i; });
+
+  /* rótulo HTML que acompanha a coluna */
+  const el = document.createElement("div");
+  el.className = "rot3d";
+  const CURTOS = { sp: "São Paulo", cam: "Caminhon.", df2: "Du Fig. 2", pp: "P. Preta", pri: "Primavera", esp: "Esplanada" };
+  el.innerHTML = `<b><i class="longo">${p.nome}</i><i class="curto">${CURTOS[p.id] || p.nome}</i></b><span>0</span>`;
+  document.getElementById("rotulos3d").appendChild(el);
+
+  return { id: p.id, g, mHoje, topo, mPlano, mFora, luz, matHoje, matPlano, el, num: el.querySelector("span"),
+           hoje: r.hoje / 1000, plano: r.plano / 1000, fora: r.fora / 1000, pHoje: r.hoje, pPlano: r.plano,
+           realce: 0, ultimo: -1, alto: 0 };
+});
+const alvosRaio = torres.flatMap(t => [t.mHoje, t.mPlano, t.mFora]);
+
+/* ---------- Plano dos 650 pontos ---------- */
+const p650Mat = new THREE.MeshBasicMaterial({ color: 0xDD1D21, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
+const p650 = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), p650Mat);
+p650.rotation.x = -Math.PI / 2;
+const p650Borda = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(-.5, 0, -.5), new THREE.Vector3(.5, 0, -.5), new THREE.Vector3(.5, 0, .5), new THREE.Vector3(-.5, 0, .5)
+]), new THREE.LineBasicMaterial({ color: 0xFF3B40, transparent: true, opacity: 0 }));
+const grupo650 = new THREE.Group(); grupo650.add(p650, p650Borda); grupo650.position.y = ALT650;
+torresGrupo.add(grupo650);
+const rot650 = document.createElement("div"); rot650.className = "rot650"; rot650.textContent = "650, mínimo do ranking";
+document.getElementById("rotulos3d").appendChild(rot650);
+
+/* ---------- Partículas: poeira de luz subindo sob a cobertura ---------- */
+const NP = innerWidth <= 720 ? 520 : 1500;
+const pos = new Float32Array(NP * 3), sem = new Float32Array(NP);
+for (let i = 0; i < NP; i++) {
+  pos[i * 3] = (Math.random() - .5) * 34; pos[i * 3 + 1] = Math.random() * 16; pos[i * 3 + 2] = (Math.random() - .5) * 26 - 2;
+  sem[i] = Math.random();
+}
+const geoP = new THREE.BufferGeometry();
+geoP.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+geoP.setAttribute("aSemente", new THREE.BufferAttribute(sem, 1));
+const matP = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  uniforms: { uTempo: { value: 0 }, uPx: { value: renderer.getPixelRatio() * 2.4 }, uCor: { value: new THREE.Color("#FFD94A") }, uSubida: { value: 0 } },
+  vertexShader: `
+    attribute float aSemente; uniform float uTempo; uniform float uPx; uniform float uSubida;
+    varying float vA;
+    void main(){
+      vec3 p = position;
+      p.y = mod(p.y + uTempo * (.12 + aSemente * .38), 16.0);
+      p.x += sin(uTempo * .3 + aSemente * 12.0) * .45;
+      p.y += uSubida;
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      gl_Position = projectionMatrix * mv;
+      gl_PointSize = uPx * (.55 + aSemente * 1.7) * (12.0 / -mv.z);
+      vA = smoothstep(0.0, 1.8, p.y - uSubida) * smoothstep(16.0, 12.0, p.y - uSubida) * (.35 + aSemente * .65);
+    }`,
+  fragmentShader: `
+    uniform vec3 uCor; varying float vA;
+    void main(){
+      float d = length(gl_PointCoord - .5);
+      float a = smoothstep(.5, 0.0, d);
+      gl_FragColor = vec4(uCor, a * vA * .85);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`
+});
+const particulas = new THREE.Points(geoP, matP);
+scene.add(particulas);
+
+/* ---------- Pós-processamento: brilho (só em telas grandes) ---------- */
+let composer = null, bloom = null;
+const usarBrilho = innerWidth > 720 && !toqueApenas;
+if (usarBrilho) {
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .75, .55, .62);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+}
+
+/* ---------- Ponteiro: paralaxe da câmera e colunas clicáveis ---------- */
+const ponteiro = { x: 0, y: 0, sx: 0, sy: 0 };
+const ndc = new THREE.Vector2(-9, -9);
+const raio = new THREE.Raycaster();
+let sobre = -1;
+addEventListener("pointermove", e => {
+  ponteiro.x = e.clientX / innerWidth * 2 - 1;
+  ponteiro.y = e.clientY / innerHeight * 2 - 1;
+  const livre = e.target.closest(".hero, .historia") && !e.target.closest("a, button, select, .visor, .passo");
+  if (livre) ndc.set(ponteiro.x, -ponteiro.y); else ndc.set(-9, -9);
+}, { passive: true });
+addEventListener("click", e => {
+  if (sobre < 0 || E.ambiente > .5) return;
+  if (!e.target.closest(".hero, .historia") || e.target.closest("a, button, select, .visor, .passo")) return;
+  window.dispatchEvent(new CustomEvent("pes:torre", { detail: { id: torres[sobre].id } }));
+  if (!window.gsap) PES.selecionar(torres[sobre].id);
+});
+
+/* ---------- Layout: posições que mudam com a largura da tela ---------- */
+const v3 = new THREE.Vector3();
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp01 = v => Math.min(Math.max(v, 0), 1);
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const camAlvo = new THREE.Vector3(), camPos = new THREE.Vector3(), olhar = new THREE.Vector3();
+let primeiro = true;
+
+function projetar(el, x, y, z, visivel) {
+  v3.set(x, y, z).project(camera);
+  if (!visivel || v3.z > 1) { el.style.opacity = 0; return; }
+  const sx = (v3.x * .5 + .5) * innerWidth, sy = (-v3.y * .5 + .5) * innerHeight;
+  el.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -100%)`;
+}
+
+/* ---------- Laço de desenho ---------- */
+const relogio = new THREE.Clock();
+let quadroN = 0;
+function quadro() {
+  if (!reduzir) requestAnimationFrame(quadro);
+  if (document.hidden) return;
+  quadroN++;
+  const amb = E.ambiente;
+  /* quando as colunas já afundaram, desenha um quadro sim, outro não */
+  if (amb > .995 && quadroN % 2) return;
+
+  const t = reduzir ? 0 : relogio.getElapsedTime();
+  const estreito = estreitoAgora();
+  const esp = estreito ? 1.2 : 2.1, larg = estreito ? .78 : 1;
+
+  pisoMat.uniforms.uTempo.value = t;
+  matP.uniforms.uTempo.value = t;
+  matP.uniforms.uSubida.value = -amb * 2;
+
+  /* hover por raio (só enquanto as colunas estão à vista) */
+  sobre = -1;
+  if (amb < .5 && ndc.x > -2) {
+    raio.setFromCamera(ndc, camera);
+    const hit = raio.intersectObjects(alvosRaio, false)[0];
+    if (hit) sobre = hit.object.userData.idx;
+  }
+  html.classList.toggle("sobre-torre", sobre >= 0);
+
+  /* colunas */
+  const n6 = torres.length;
+  let minX = 1e9, maxX = -1e9;
+  torres.forEach((tw, i) => {
+    const x = (i - (n6 - 1) / 2) * esp, z = -Math.abs(i - (n6 - 1) / 2) * .55;
+    tw.g.position.set(x, 0, z);
+    tw.g.scale.set(larg, 1, larg);
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+
+    const cresc = easeOut(clamp01((E.hoje * 1.35 - i * .07)));
+    const hH = tw.hoje * H * cresc, pH = tw.plano * H * E.plano, fH = tw.fora * H * E.fora;
+    tw.mHoje.scale.y = Math.max(hH, .0001);
+    tw.topo.position.y = hH; tw.topo.visible = hH > .02;
+    tw.mPlano.position.y = hH; tw.mPlano.scale.y = Math.max(pH, .0001); tw.mPlano.visible = pH > .02;
+    tw.mFora.position.y = hH + pH; tw.mFora.scale.y = Math.max(fH, .0001); tw.mFora.visible = fH > .02;
+    tw.alto = hH + pH + fH;
+
+    tw.realce += ((sobre === i ? 1 : 0) - tw.realce) * .12;
+    tw.matHoje.emissiveIntensity = .16 + tw.realce * .9;
+    tw.matPlano.uniforms.uTempo.value = t;
+    tw.matPlano.uniforms.uRealce.value = tw.realce;
+    tw.luz.material.opacity = (.4 + tw.realce * .5) * cresc;
+
+    const valor = Math.round(tw.pHoje * cresc + tw.pPlano * E.plano);
+    if (valor !== tw.ultimo) { tw.num.textContent = PES.n(valor); tw.ultimo = valor; }
+    tw.el.classList.toggle("realce", sobre === i);
+  });
+
+  /* plano dos 650 */
+  const largura650 = (maxX - minX) + larg + 2.4;
+  p650.scale.set(largura650, 4.2, 1); p650Borda.scale.set(largura650, 1, 4.2);
+  p650Mat.opacity = .13 * E.p650;
+  p650Borda.material.opacity = .9 * E.p650;
+
+  /* afundar na pista quando o painel começa */
+  torresGrupo.position.y = -amb * amb * 10;
+
+  /* posição do mundo: à direita na abertura, no centro na história */
+  const largo = innerWidth / innerHeight > 1.45;
+  mundo.position.x = estreito ? 0 : lerp(largo ? 7 : 5.2, largo ? 3 : 2.2, E.foco);
+
+  /* câmera em órbita + paralaxe suave do ponteiro */
+  ponteiro.sx += (ponteiro.x - ponteiro.sx) * .05;
+  ponteiro.sy += (ponteiro.y - ponteiro.sy) * .05;
+  const theta = -.55 + E.orbita * .85 + ponteiro.sx * .1;
+  /* a câmera recua e sobe conforme as colunas crescem, para enquadrar os 1.000 pontos e ver a faixa dos 650 de cima */
+  const R = (estreito ? 31 : 16.5) + E.plano * 2.5 + E.altura * 3.5;
+  const hc = 3.2 + E.altura * 7.6 + ponteiro.sy * .7 + amb * 1.5;
+  camAlvo.set(Math.sin(theta) * R, hc, Math.cos(theta) * R);
+  const olharY = 2.6 + E.plano * 1.3 - E.altura * .5 + (estreito ? lerp(4.2, -.8, E.foco) : 0) + amb * 7;
+  if (primeiro) { camPos.copy(camAlvo); olhar.set(0, olharY, 0); primeiro = false; }
+  camPos.lerp(camAlvo, reduzir ? 1 : .08);
+  olhar.y += (olharY - olhar.y) * (reduzir ? 1 : .08);
+  camera.position.copy(camPos);
+  camera.lookAt(olhar);
+
+  /* rótulos HTML projetados da cena (matrizes atualizadas antes, para não atrasar um quadro) */
+  scene.updateMatrixWorld();
+  camera.updateMatrixWorld();
+  /* no celular, os rótulos só aparecem na história (na abertura ficariam por cima do texto) */
+  const opRot = E.rotulos * (1 - clamp01(amb * 2.5)) * (estreito ? clamp01((E.foco - .6) * 3) : 1);
+  torres.forEach(tw => {
+    tw.g.getWorldPosition(v3);
+    projetar(tw.el, v3.x, v3.y + tw.alto + .5, v3.z, opRot > .02);
+    if (opRot > .02) tw.el.style.opacity = opRot;
+  });
+  const vis650 = E.p650 * (1 - clamp01(amb * 2.5));
+  grupo650.getWorldPosition(v3);
+  /* rótulo na borda da frente da faixa, ao centro */
+  projetar(rot650, v3.x, v3.y + .15, v3.z + 2.1, vis650 > .02);
+  if (vis650 > .02) rot650.style.opacity = vis650;
+
+  if (composer && amb < .995) composer.render(); else renderer.render(scene, camera);
+}
+
+/* ---------- Redimensionar ---------- */
+let tRes;
+addEventListener("resize", () => {
+  clearTimeout(tRes);
+  tRes = setTimeout(() => {
+    camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+    if (composer) { composer.setSize(innerWidth, innerHeight); bloom.setSize(innerWidth, innerHeight); }
+    if (reduzir) quadro();
+  }, 120);
+});
+
+quadro();
+</script>
+</body>
+</html>
