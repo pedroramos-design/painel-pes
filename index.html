@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plano de ação PES | Rede São Roque</title>
-<meta name="claude:search" content="Painel interativo do plano de ação do Programa de Excelência Shell (PES) de uma rede de postos: seis postos, 14 ações, responsáveis e pontos em jogo. A pessoa marca as ações realizadas, filtra por posto, frente e responsável e vê os pontos de cada posto. Visual noturno de pista de posto, com colunas 3D, visores de bomba de combustível e gráficos de barras. Também chamado de dashboard, painel de metas ou checklist de plano de ação.">
+<meta name="claude:search" content="Painel interativo do plano de ação do Programa de Excelência Shell (PES) de uma rede de postos: 14 postos, 14 ações, responsáveis e pontos em jogo. A pessoa marca as ações realizadas, filtra por posto, frente e responsável e vê os pontos de cada posto. Visual noturno de pista de posto, com colunas 3D, visores de bomba de combustível e gráficos de barras. Também chamado de dashboard, painel de metas ou checklist de plano de ação.">
 <meta name="theme-color" content="#0B1828">
 <meta name="robots" content="noindex, nofollow">
 <script>document.documentElement.classList.add("js");</script>
@@ -67,6 +67,8 @@ a{color:inherit}
 .rot3d span{font-size:20px;font-weight:600;color:var(--amarelo);font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(251,206,7,.45);line-height:1.1}
 .rot3d::after{content:"";width:1px;height:16px;background:linear-gradient(var(--amarelo),transparent);margin-top:3px;opacity:.7}
 .rot3d i{font-style:normal}
+.rot3d b{font-size:12px!important}.rot3d span{font-size:16px}
+.rot3d .longo{display:none}.rot3d .curto{display:inline!important}
 .rot3d .curto{display:none}
 .rot3d.realce b{color:var(--amarelo)}
 .rot3d.realce span{transform:scale(1.15)}
@@ -345,6 +347,31 @@ select:hover{border-color:var(--nevoa)}
 .lub-meta{background:linear-gradient(90deg,#1F6FD1,var(--lub));box-shadow:0 0 14px rgba(51,140,237,.45)}
 .lub-row .num{text-align:right;font-variant-numeric:tabular-nums}
 .lub-row.soma{border-top:1px solid var(--fio);margin-top:6px;padding-top:12px;font-weight:500}
+.comp small{display:block;color:var(--nevoa);font-size:12px;line-height:1.2}
+.sugestao{margin:16px 0 0;padding:12px 14px;border:1px dashed var(--fio2);border-radius:10px;font-size:15px;color:var(--nevoa)}
+.sugestao strong{color:var(--luz);font-weight:500}
+.am-parcial{background:rgba(251,206,7,.38)}
+.raio{display:grid;grid-template-columns:150px repeat(8,minmax(0,1fr)) 62px;gap:4px;font-size:14px;align-items:stretch}
+.rx-cab{color:var(--nevoa);font-size:12.5px;line-height:1.2;padding:0 2px 6px;text-align:center;display:flex;flex-direction:column;justify-content:flex-end}
+.rx-cab small{color:var(--apagado);font-size:12px}
+.raio .curto{display:none}
+.rx-posto{background:none;border:0;border-radius:6px;padding:7px 8px;text-align:left;font-weight:500;cursor:pointer;transition:background .3s}
+.rx-posto:hover{background:rgba(255,255,255,.06)}
+.rx-posto.is-sel{background:rgba(251,206,7,.1);color:var(--amarelo)}
+.rx{border-radius:6px;min-height:34px;display:grid;place-items:center;font-variant-numeric:tabular-nums;font-weight:500}
+.rx.cheio{background:linear-gradient(180deg,#FFE04D,var(--amarelo));color:var(--noite)}
+.rx.parcial{background:rgba(251,206,7,.38);color:var(--luz)}
+.rx.plano{background:repeating-linear-gradient(45deg,rgba(251,206,7,.34) 0 2px,rgba(251,206,7,.05) 2px 6px);color:var(--luz);text-shadow:0 0 6px var(--noite),0 0 3px var(--noite)}
+.rx.fora{background:rgba(59,79,102,.55);color:var(--nevoa)}
+.rx-tot{display:flex;align-items:center;justify-content:flex-end;font-variant-numeric:tabular-nums;padding-right:4px;font-size:15px}
+.rx-cab.rx-tot{align-items:flex-end;font-size:12.5px}
+.rx-pe{border-top:1px solid var(--fio);margin-top:6px;padding:9px 2px 0;text-align:center;color:var(--nevoa);font-size:13px;font-variant-numeric:tabular-nums}
+.rx-pe:first-of-type{text-align:left}
+.rx-pe.rx-tot{display:block;text-align:right;color:var(--luz);font-weight:500}
+.mz-rede .quad{border-style:dashed;border-width:1.5px;opacity:.6}
+.fora-nome{font-weight:500}.fora-nome small{display:block;font-weight:400;font-size:12.5px;color:var(--amarelo)}
+.fora-chip{display:inline-block;background:rgba(59,79,102,.5);border-radius:5px;padding:2px 8px;margin:2px 5px 2px 0;font-size:13.5px}
+.fora-chip b{font-weight:500;color:var(--luz)}
 .lub-row.fechado .num:nth-child(3),.lub-row .num.ok{color:#6FE0A6;font-weight:500}
 .mudou{margin:-10px 0 22px;padding:10px 14px;border-left:3px solid var(--amarelo);background:rgba(251,206,7,.06);border-radius:0 8px 8px 0;font-size:15px;color:var(--luz);max-width:60em}
 .mudou strong{font-weight:500}
@@ -352,23 +379,22 @@ select:hover{border-color:var(--nevoa)}
 .am-lubdez{background:color-mix(in srgb,var(--lub) 26%,transparent)}
 
 /* Shell Box */
-.trilha{position:relative;margin-top:6px}
-.trilha-linha{position:absolute;left:7px;top:8px;bottom:22px;width:2px;background:var(--sb);transform-origin:top;box-shadow:0 0 10px rgba(184,148,0,.7);z-index:1}
-.etapa{position:relative;padding:0 0 16px 34px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:start}
-.etapa::before{content:"";position:absolute;top:4px;bottom:-4px;left:7px;width:2px;background:var(--fio2)}
-.etapa:last-child::before{display:none}
-.etapa-no{position:absolute;top:3px;left:0;width:16px;height:16px;border-radius:50%;background:var(--vidro);border:2px solid var(--fio2);z-index:2}
-.etapa.tem .etapa-no{border-color:var(--sb);background:var(--sb);box-shadow:0 0 0 4px rgba(184,148,0,.15)}
-.etapa-nome{font-size:14px;color:var(--nevoa);line-height:1.3}
-.etapa-nome b{display:block;color:var(--luz);font-weight:500}
-.etapa-postos{display:flex;flex-wrap:wrap;gap:8px}
-.sbposto{border-left:3px solid var(--sb);background:rgba(184,148,0,.09);border-radius:0 6px 6px 0;padding:5px 10px 5px 9px;font-size:14px;line-height:1.3;transition:background .3s,transform .4s var(--ease-out)}
-.sbposto:hover{background:rgba(184,148,0,.16);transform:translateX(3px)}
-.sbposto small{display:block;color:var(--nevoa);font-size:12px}
+.lub-row{padding:6px 0!important}
+.sb-cab,.sb-row{display:grid;grid-template-columns:140px minmax(0,1fr) 118px 48px;gap:14px;align-items:center}
+.sb-cab{font-size:13px;color:var(--nevoa);padding-bottom:6px}
+.sb-cab span:nth-child(n+3),.sb-row .num{text-align:right}
+.sb-row{padding:6px 0;font-size:15px}
+.sb-row .num{font-variant-numeric:tabular-nums}.sb-row .num small{color:var(--nevoa);font-size:12.5px}
+.sb-pista{position:relative;height:18px;background:rgba(255,255,255,.035);border-radius:0 5px 5px 0}
+.sb-barra{position:absolute;inset:0 auto 0 0;border-radius:0 5px 5px 0;background:linear-gradient(90deg,#7A6200,var(--sb));transform-origin:left center}
+.sb-row.bateu .sb-barra{background:linear-gradient(90deg,#B89400,var(--amarelo));box-shadow:0 0 14px rgba(251,206,7,.35)}
+.sb-pista i{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--luz);opacity:.75}
+.sb-falta{font-size:13px;color:var(--nevoa);line-height:1.25}
+.sb-row.bateu .num:last-child{color:#6FE0A6;font-weight:500}
 
 /* Fora do plano */
 .fora-lista{list-style:none;margin:0;padding:0}
-.fora-item{display:grid;grid-template-columns:170px 210px minmax(0,1fr) 70px;gap:14px;align-items:center;padding:12px 6px;border-bottom:1px solid var(--fio);font-size:15px;border-radius:6px;transition:background .3s}
+.fora-item{display:grid;grid-template-columns:160px minmax(0,1fr) minmax(0,1.15fr) 56px;gap:14px;align-items:center;padding:12px 6px;border-bottom:1px solid var(--fio);font-size:15px;border-radius:6px;transition:background .3s}
 .fora-item:hover{background:rgba(255,255,255,.03)}
 .fora-item .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
 .fora-obs{color:var(--nevoa);font-size:14px}
@@ -433,13 +459,21 @@ footer p{margin:0 0 8px}
   .acao-extra{grid-template-columns:1fr;padding-left:46px}
   .comp{grid-template-columns:104px minmax(0,1fr) 64px}
   .fatos li{grid-template-columns:110px 1fr}
-  .etapa{grid-template-columns:1fr;gap:6px}
+  .sb-cab,.sb-row{grid-template-columns:96px minmax(0,1fr) 62px 34px;gap:10px}.sb-row .num small{display:block;line-height:1.1}
   .fora-item{grid-template-columns:minmax(0,1fr) 60px}
   .fora-item .fora-obs,.fora-item .fora-comp{grid-column:1/-1}
   .lub-cab,.lub-row{grid-template-columns:96px minmax(0,1fr) 64px 64px;gap:10px}
   .painel,.passo,.visor{backdrop-filter:none;-webkit-backdrop-filter:none}
   .painel,.passo{background:rgba(15,30,49,.9) padding-box,var(--borda-luz) border-box}
-  .rot3d b{font-size:10px}.rot3d span{font-size:14px}
+  .rot3d b{font-size:10.5px!important;writing-mode:vertical-rl;transform:rotate(180deg)}.rot3d span{font-size:11px;writing-mode:vertical-rl;transform:rotate(180deg);margin-top:3px}
+  .rot3d::after{height:8px}
+  .raio{grid-template-columns:74px repeat(8,minmax(0,1fr)) 32px;gap:2px;font-size:11.5px}
+  .raio .longo{display:none}.raio .curto{display:inline}
+  .rx-cab{font-size:11px;padding:0 0 4px;align-items:center}.rx-cab small{font-size:10px}.rx-cab .curto{writing-mode:vertical-rl;transform:rotate(180deg);margin-bottom:4px}
+  .rx-posto{padding:6px 2px;font-size:12px}.rx{min-height:30px;border-radius:4px}
+  .rx-tot,.rx-cab.rx-tot{font-size:11.5px;padding-right:0}.rx-pe{font-size:10.5px}.rx-pe small{display:block}
+  .fora-item{grid-template-columns:minmax(0,1fr) auto!important;gap:8px 12px!important}
+  .fora-item .fora-nome{grid-area:1/1}.fora-item>.num{grid-area:1/2;align-self:start;text-align:right}.fora-item .fora-comp,.fora-item>.fora-obs{grid-column:1/-1}
   .rot3d .longo{display:none}.rot3d .curto{display:inline}
   .rot650{font-size:11px;padding:2px 7px}
 }
@@ -465,6 +499,7 @@ footer p{margin:0 0 8px}
     <a class="marca" href="#topo">Rede São Roque</a>
     <nav class="nav-links" aria-label="Seções">
       <a href="#s-pontos">Pontos</a>
+      <a href="#s-raio">Raio-X</a>
       <a href="#s-mapa">Mapa</a>
       <a href="#acoes">Ações</a>
       <a href="#s-lub">Lubrificantes</a>
@@ -485,7 +520,7 @@ footer p{margin:0 0 8px}
       <div class="hero-copia">
         <h1 id="t-hero" data-intro><span class="linha">Plano de ação</span> <span class="linha">PES</span></h1>
         <p class="lead" id="lead" data-intro></p>
-        <p class="fonte-curta" data-intro>Plano lido da planilha em 10/12/2026. Pontos do CS Online com dados até 09/12/2026.</p>
+        <p class="fonte-curta" data-intro>Plano lido da planilha em 14/12/2026. Pontos do CS Online com dados até 13/12/2026.</p>
       </div>
       <div class="bomba" aria-label="Resumo do plano">
         <div class="visor" data-intro>
@@ -494,7 +529,7 @@ footer p{margin:0 0 8px}
         </div>
         <div class="visor" id="visor-prazo" data-intro>
           <div class="visor-rotulo">Dias até 15/12<small>Envio do lubrificante (70%)</small></div>
-          <div class="visor-num"><span id="v-dias"></span><span class="depois">dias</span></div>
+          <div class="visor-num"><span id="v-dias"></span><span class="depois" id="v-dias-rot">dias</span></div>
         </div>
         <div class="visor" data-intro>
           <div class="visor-rotulo">Média do grupo<small>13 postos; o ranking pede 650</small></div>
@@ -502,13 +537,13 @@ footer p{margin:0 0 8px}
         </div>
         <p class="sr" id="bomba-sr"></p>
       </div>
-      <div class="rolar-dica" data-intro><span class="rolar-linha"></span>Role para ver os seis postos em 3D</div>
+      <div class="rolar-dica" data-intro><span class="rolar-linha"></span>Role para ver os 14 postos em 3D</div>
     </div>
   </section>
 
   <!-- ============ HISTÓRIA EM 3D ============ -->
   <section class="historia" id="historia" aria-labelledby="t-historia">
-    <h2 id="t-historia" class="sr">Os seis postos do plano em 3D</h2>
+    <h2 id="t-historia" class="sr">Os 14 postos Shell da rede em 3D</h2>
     <div class="wrap">
       <ol class="passos" id="passos"></ol>
     </div>
@@ -522,7 +557,7 @@ footer p{margin:0 0 8px}
       <div>
         <h2 id="t-pontos">Onde estão os pontos que faltam</h2>
         <p class="desc">Cada barra vai de 0 a 1.000 pontos. Clique num posto para ver os oito componentes do PES e as ações que mexem em cada um.</p>
-        <p class="mudou"><strong>Desde 29/11:</strong> São Paulo subiu de 625 para 725 e Primavera do Leste de 480 para 500, os dois por lubrificante. Primavera perdeu os 50 pontos de Shell Box. Esplanada aparece com visita de Imagem inválida.</p>
+        <p class="mudou"><strong>Desde 09/12:</strong> Caminhoneiro (700 para 650), Rota 020 (500 para 450) e São Bernardo (400 para 350) perderam os 50 pontos de motivacionais. Nenhum posto teve compra nova de lubrificante. São Paulo está só 78 litros acima da meta de hoje e, sem compra, sai dos 100% por volta de 16/12.</p>
       </div>
       <button class="botao" id="btn-tabela" aria-expanded="false" aria-controls="tabela-pontos">Ver em tabela</button>
     </div>
@@ -540,10 +575,22 @@ footer p{margin:0 0 8px}
     <div class="detalhe" id="detalhe" aria-live="polite"></div>
   </section>
 
+  <section class="painel" aria-labelledby="t-raio" id="s-raio">
+    <h2 id="t-raio">Raio-X dos 14 postos</h2>
+    <p class="desc">Os pontos de cada posto em cada componente do PES. Clique no nome para abrir o posto.</p>
+    <ul class="legenda">
+      <li><span class="amostra am-hoje"></span>Cheio</li>
+      <li><span class="amostra am-parcial"></span>Parcial</li>
+      <li><span class="amostra am-plano"></span>Zerado, com ação no plano</li>
+      <li><span class="amostra am-fora"></span>Zerado, sem ação</li>
+    </ul>
+    <div class="raio" id="raio"></div>
+  </section>
+
   <div class="dupla matriz-larga">
     <section class="painel" aria-labelledby="t-matriz" id="s-mapa">
       <h2 id="t-matriz">Ações por posto e frente</h2>
-      <p class="desc">Cada quadrado é uma ação: cheio quando realizada, vazado quando pendente. Clique numa célula para filtrar a lista.</p>
+      <p class="desc">Cada quadrado é uma ação: cheio quando realizada, vazado quando pendente. O tracejado mostra o que a ação da Rede já cobre. Clique numa célula para filtrar a lista.</p>
       <div class="matriz" id="matriz"></div>
     </section>
     <section class="painel" aria-labelledby="t-resp" id="s-resp">
@@ -591,9 +638,10 @@ footer p{margin:0 0 8px}
       <div id="lub"></div>
     </section>
     <section class="painel" aria-labelledby="t-sb" id="s-sb">
-      <h2 id="t-sb">Adesão ao Shell Box</h2>
-      <p class="desc">Shell Box é a frente com mais ações no plano (6 de 14). Etapa de adesão de cada posto em 10/11/2026; penetração e pontos de 09/12.</p>
-      <div class="trilha" id="trilha"></div>
+      <h2 id="t-sb">Shell Box</h2>
+      <p class="desc" id="sb-desc"></p>
+      <div class="sb-cab" aria-hidden="true"><span>Posto</span><span>Quanto da meta</span><span>Penetração</span><span>Pontos</span></div>
+      <div id="sbox"></div>
     </section>
   </div>
 
@@ -604,8 +652,8 @@ footer p{margin:0 0 8px}
   </section>
 
   <footer>
-    <p>Ações, responsáveis e prazo: planilha PLANO DE AÇÃO - PES, lida em 10/12/2026. O texto de cada ação foi passado para minúsculas; o original aparece ao abrir a ação.</p>
-    <p>Pontos por componente: CS Online, varredura de 10/12 com dados até 09/12. Voz do Cliente e Desafio Fórmula 1: dados até 29/11, sem leitura nova. Litros de lubrificante: meta acumulada menos o realizado (Visão geral de 09/12); o que falta para o pré-requisito sai do esperado da tela ou, onde ela só mostra o percentual, do comprado dividido por esse percentual. Etapas de adesão do Shell Box: 10/11. Média do grupo: 421 na varredura; 421,15 pela soma das mudanças de 09/12 (5.475 pontos em 13 postos).</p>
+    <p>Ações, responsáveis e prazo: planilha PLANO DE AÇÃO - PES, relida em 14/12/2026. O texto de cada ação foi passado para minúsculas; o original aparece ao abrir a ação.</p>
+    <p>Pontos, notas e litros: CS Online, varredura dos 14 postos em 14/12 com dados até 13/12. Litros para a meta de hoje: meta acumulada menos o realizado. Litros até 31/12: esperado da tela menos o realizado. Média do grupo: 5.375 pontos em 13 postos, 413,46, igual à tela; o São Bernardo tem PES próprio e fica fora dela. Shell Box: quem ainda não vende segue a última informação da adesão, de 30/11. As sugestões são leitura dos números, não fazem parte da planilha.</p>
     <p>Pontos em jogo são o teto do componente menos os pontos de hoje. Não são ganho garantido: V-Power, por exemplo, dá 200 com 100% da meta e 0 abaixo disso. O nome São Paulo da planilha corresponde ao SR São P do CS Online.</p>
   </footer>
   </main>
@@ -642,9 +690,7 @@ footer p{margin:0 0 8px}
 window.CENA = { hoje: 0, plano: 0, fora: 0, p650: 0, foco: 0, orbita: 0, altura: 0, ambiente: 0, rotulos: 0 };
 
 const PRAZO_LUB = new Date(2026, 11, 15);
-/* 09/12: 5.355 de 29/11 + 100 (São Paulo) + 20 (Primavera) = 5.475 em 13 postos = 421,15; a varredura informa 421 */
-const GRUPO = { soma: 5475, postos: 13, media: 5475 / 13, minimo: 650 };
-
+const LEITURA = "13/12"; /* dados do CS Online até esta data */
 const COMPS = [
   { k: "comb",  nome: "Combustíveis",   max: 100, pilar: "Resultados" },
   { k: "vp",    nome: "V-Power",        max: 200, pilar: "Resultados", frente: "vp" },
@@ -664,29 +710,87 @@ const FRENTES = {
   img: { nome: "Imagem",         curto: "Imagem",  cor: "var(--img)" }
 };
 const ORDEM_FRENTES = ["sb", "vdc", "vp", "lub", "img"];
-const ETAPAS_SB = ["Formulário e análise", "Documentação", "Termos", "Validação Payly", "Instalação", "Ativo"];
 
+/* Os 14 postos Shell da rede, do maior para o menor em pontos. grupo = entra na média da Minha Rede (o São Bernardo fica fora).
+   ating = atingimento da meta em % (CS Online); sug = próximo passo sugerido para o que o plano não cobre. */
 const POSTOS = [
-  { id: "sp",  nome: "São Paulo",          cs: "SR São P",         codigo: "0001090193", perfil: "Cidade",
-    pontos: [100, 200, 150, 100, 150, 0, 0, 25], vdc: "4,6 (meta 4,8; dado de 29/11)", imagem: "Sem visita", f1: 61,
-    sb: { etapa: 6, nota: "Pontuando os 150 (09/12)" }, lub: { meta: 0, dez: 312, obs: "meta de hoje fechada (102,72%); pré-requisito em 95,85%" } },
-  { id: "cam", nome: "Caminhoneiro",       cs: "Caminhoneiro 020", codigo: "0001111824", perfil: "Rodovia",
-    pontos: [100, 200, 0, 0, 150, 50, 200, 0],   vdc: "Sem nota (Shell Box ainda não opera)", imagem: "Aprovado, 200 pontos", f1: 27,
-    sb: { etapa: 5, nota: "Kit retirado; falta instalar" }, lub: { meta: 656, dez: 1283, obs: "meta revista pela Shell; sem compra desde 30/11" } },
-  { id: "df2", nome: "Du Figueiredo 2",    cs: "Du Figueiredo II", codigo: "0001058393", perfil: "Cidade",
-    pontos: [100, 0, 0, 0, 150, 50, 200, 25],    vdc: "4,7 (meta 4,8; dado de 29/11)", imagem: "Aprovado, 200 pontos", f1: 402,
-    sb: { etapa: 6, nota: "Penetração abaixo de 5% (09/12)" }, lub: { meta: 256, dez: 310, obs: "sem compra desde 30/11" } },
-  { id: "pp",  nome: "Pedra Preta",        cs: "Pedra Preta",      codigo: "0001114838", perfil: "Rodovia",
-    pontos: [100, 0, 0, 0, 150, 50, 0, 0],       vdc: "Sem nota (Shell Box ainda não opera)", imagem: "Sem visita", f1: 104,
-    sb: { etapa: 2, nota: "Falta o Estatuto Social" }, lub: { meta: 727, dez: 890, obs: "sem compra desde 26/11" } },
-  { id: "pri", nome: "Primavera do Leste", cs: "Primavera",        codigo: "0001015788", perfil: "Rodovia",
-    pontos: [0, 0, 0, 100, 150, 50, 200, 0],     vdc: "4,5 (4,6 já dá 25 pontos; dado de 29/11)", imagem: "Aprovado, 200 pontos", f1: 139,
-    sb: { etapa: 6, nota: "23,8% de penetração; meta 25,4% (09/12)" }, lub: { meta: 0, dez: 0, obs: "meta de hoje fechada (109,65%) e pré-requisito elegível (102,59%)" } },
-  { id: "esp", nome: "Esplanada",          cs: "Esplanada",        codigo: "0001096912", perfil: "Cidade",
-    pontos: [100, 0, 0, 0, 150, 50, 0, 0],       vdc: "Sem nota (Shell Box ainda não opera)", imagem: "Visita inválida no CS Online (09/12)", f1: 382,
-    sb: { etapa: 3, nota: "Falta confirmar o aceite" }, lub: { meta: 67, dez: 70, obs: "sem compra desde 30/11" } }
+  { id: "sp", nome: "São Paulo", curto: "São Paulo", cs: "SR São P", codigo: "0001090193", perfil: "Cidade", grupo: true,
+    pontos: [100, 200, 150, 100, 150, 0, 0, 25], ating: {"comb": "107,1% da meta", "vp": "122,6% da meta", "sb": "15,87%, meta 10%", "lub": "101,1% da meta", "trein": "9 de 7 pessoas", "mot": "73,98% distribuído", "at": "nota 4,7, meta 4,8"},
+    vdc: "Nota 4,7, meta 4,8: 25 de 50", imagem: "Sem visita", f1: "61º lugar",
+    sb: {"etapa": 6, "nota": "15,87% de penetração, meta 10%", "pen": 15.87, "meta": 10, "falta": ""}, lub: {"meta": 0, "dez": 312, "obs": "101,1% da meta"},
+    sug: "Distribuir os motivacionais: estão em 73,98% e pontuam a partir de 90%." },
+  { id: "cam", nome: "Caminhoneiro", curto: "Caminhon.", cs: "Caminhoneiro 020", codigo: "0001111824", perfil: "Rodovia", grupo: true,
+    pontos: [100, 200, 0, 0, 150, 0, 200, 0], ating: {"comb": "1.213% da meta", "vp": "mix 66,56%, meta 23%", "sb": "0,49%, meta 10%", "lub": "61,6% da meta", "trein": "3 de 3 pessoas", "mot": "76,12% distribuído"},
+    vdc: "Sem nota ainda: as avaliações vêm do app Shell Box", imagem: "Aprovado, 200 pontos", f1: "27º lugar",
+    sb: {"etapa": 6, "nota": "0,49% de penetração, meta 10%", "pen": 0.49, "meta": 10, "falta": ""}, lub: {"meta": 707, "dez": 1283, "obs": "sem compra desde 30/11"},
+    sug: "Distribuir os motivacionais: estão em 76,12% e pontuam a partir de 90%. Já há um chamado aberto sobre eles, com prazo em 17/12." },
+  { id: "df2", nome: "Du Figueiredo 2", curto: "Du Fig. 2", cs: "Du Figueiredo II", codigo: "0001058393", perfil: "Cidade", grupo: true,
+    pontos: [100, 0, 0, 0, 150, 50, 200, 25], ating: {"comb": "154,1% da meta", "vp": "mix 5,25%, meta 23%", "sb": "3,73%, meta 13%", "lub": "66,3% da meta", "trein": "4 de 4 pessoas", "mot": "100% distribuído", "at": "nota 4,7, meta 4,8"},
+    vdc: "Nota 4,7, meta 4,8: 25 de 50", imagem: "Aprovado, 200 pontos", f1: "402º lugar",
+    sb: {"etapa": 6, "nota": "3,73% de penetração, meta 13%", "pen": 3.73, "meta": 13, "falta": ""}, lub: {"meta": 269, "dez": 310, "obs": "sem compra desde 30/11"},
+    sug: "Voz do Cliente está em 4,7: chegar a 4,8 vale mais 25 pontos." },
+  { id: "pp", nome: "Pedra Preta", curto: "P. Preta", cs: "Pedra Preta", codigo: "0001114838", perfil: "Rodovia", grupo: true,
+    pontos: [100, 0, 0, 0, 150, 50, 0, 0], ating: {"comb": "129,4% da meta", "vp": "mix 0%, meta 23%", "sb": "0,1%, meta 10%", "lub": "68% da meta", "trein": "10 de 8 pessoas", "mot": "97,06% distribuído"},
+    vdc: "Sem nota ainda: as avaliações vêm do app Shell Box", imagem: "Sem visita", f1: "104º lugar",
+    sb: {"etapa": 6, "nota": "0,1% de penetração, meta 10%", "pen": 0.1, "meta": 10, "falta": ""}, lub: {"meta": 765, "dez": 890, "obs": "sem compra desde 26/11"},
+    sug: "Voz do Cliente vem do app Shell Box: pedir avaliação a quem já abastece por ele." },
+  { id: "pri", nome: "Primavera do Leste", curto: "Primavera", cs: "Primavera", codigo: "0001015788", perfil: "Rodovia", grupo: true,
+    pontos: [0, 0, 0, 100, 150, 50, 200, 0], ating: {"comb": "88,4% da meta", "vp": "77,4% da meta", "sb": "23,86%, meta 25,4%", "lub": "107,9% da meta", "trein": "10 de 10 pessoas", "mot": "90,57% distribuído", "at": "nota 4,5, meta 4,8"},
+    vdc: "Nota 4,5, meta 4,8: 0 de 50", imagem: "Aprovado, 200 pontos", f1: "139º lugar",
+    sb: {"etapa": 6, "nota": "23,86% de penetração, meta 25,4%", "pen": 23.86, "meta": 25.4, "falta": ""}, lub: {"meta": 0, "dez": 0, "obs": "107,9% da meta"},
+    sug: "Shell Box é o mais perto: de 23,86% para cerca de 24,2% de penetração voltam 50 pontos. Atenção aos motivacionais, em 90,57%, quase no limite de 90%." },
+  { id: "esp", nome: "Esplanada", curto: "Esplanada", cs: "Esplanada", codigo: "0001096912", perfil: "Cidade", grupo: true,
+    pontos: [100, 0, 0, 0, 150, 50, 0, 0], ating: {"comb": "3.196,1% da meta", "vp": "mix 3,89%, meta 23%", "sb": "0,11%, meta 10%", "lub": "65,3% da meta", "trein": "3 de 3 pessoas", "mot": "100% distribuído"},
+    vdc: "Sem nota ainda: as avaliações vêm do app Shell Box", imagem: "Reprovado, visita inválida", f1: "382º lugar",
+    sb: {"etapa": 6, "nota": "0,11% de penetração, meta 10%", "pen": 0.11, "meta": 10, "falta": ""}, lub: {"meta": 70, "dez": 70, "obs": "sem compra desde 30/11"},
+    sug: "O Shell Box já tem venda (0,11%, meta 10%): definir uma meta diária é o próximo passo." },
+  { id: "cer", nome: "Cerradão", curto: "Cerradão", cs: "Cerradão", codigo: "0001062982", perfil: "Rodovia", grupo: true,
+    pontos: [100, 0, 150, 100, 150, 0, 0, 25], ating: {"comb": "109,4% da meta", "vp": "87,1% da meta", "sb": "23,96%, meta 23,2%", "lub": "142,5% da meta", "trein": "10 de 10 pessoas", "mot": "66,03% distribuído", "at": "nota 4,6, meta 4,8"},
+    vdc: "Nota 4,6, meta 4,8: 25 de 50", imagem: "Sem visita", f1: "49º lugar",
+    sb: {"etapa": 6, "nota": "23,96% de penetração, meta 23,2%", "pen": 23.96, "meta": 23.2, "falta": ""}, lub: {"meta": 0, "dez": 0, "obs": "142,5% da meta"},
+    sug: "Motivacionais primeiro: 66,03%, pontuam a partir de 90%. Depois V-Power, em 87,1% da meta: faltam 207.634 litros para os 200 pontos." },
+  { id: "rot", nome: "Rota 020", curto: "Rota 020", cs: "Rota 020", codigo: "0001052071", perfil: "Cidade", grupo: true,
+    pontos: [100, 0, 150, 0, 150, 0, 0, 50], ating: {"comb": "108% da meta", "vp": "87,1% da meta", "sb": "16,81%, meta 10,5%", "lub": "64,8% da meta", "trein": "5 de 4 pessoas", "mot": "83,99% distribuído", "at": "nota 5, meta 4,8"},
+    vdc: "Nota 5, meta 4,8: 50 de 50", imagem: "Sem visita", f1: "26º lugar",
+    sb: {"etapa": 6, "nota": "16,81% de penetração, meta 10,5%", "pen": 16.81, "meta": 10.5, "falta": ""}, lub: {"meta": 281, "dez": 324, "obs": "sem compra desde 30/11"},
+    sug: "Motivacionais primeiro: 83,99%, faltam 6 pontos percentuais para os 90%. Depois V-Power, em 87,1% da meta: faltam 58.940 litros para os 200 pontos." },
+  { id: "sbe", nome: "São Bernardo", curto: "S. Bern.", cs: "São Bernardo", codigo: "0000096105", perfil: "Cidade", grupo: false,
+    pontos: [100, 0, 0, 100, 150, 0, 0, 0], ating: {"comb": "1.686,4% da meta", "vp": "mix 0%, meta 23%", "sb": "0,31%, meta 10%", "lub": "457,3% da meta", "trein": "3 de 3 pessoas", "mot": "57,14% distribuído"},
+    vdc: "Sem nota ainda: as avaliações vêm do app Shell Box", imagem: "Reprovado, Rescore fácil", f1: "383º lugar",
+    sb: {"etapa": 6, "nota": "0,31% de penetração, meta 10%", "pen": 0.31, "meta": 10, "falta": ""}, lub: {"meta": 0, "dez": 0, "obs": "457,3% da meta"},
+    sug: "Imagem aparece reprovada com Rescore fácil, mas a tela não mostra o item: confirmar com a Shell o que falta. Motivacionais em 57,14%." },
+  { id: "sof", nome: "SOF Norte", curto: "SOF Norte", cs: "SOF Norte", codigo: "0000122998", perfil: "Cidade", grupo: true,
+    pontos: [100, 0, 0, 0, 150, 50, 0, 0], ating: {"comb": "100,3% da meta", "vp": "mix 17,01%, meta 23%", "sb": "12,88%, meta 14,7%", "lub": "73,7% da meta", "trein": "10 de 10 pessoas", "mot": "100% distribuído", "at": "nota 4,5, meta 4,8"},
+    vdc: "Nota 4,5, meta 4,8: 0 de 50", imagem: "Reprovado, Rescore difícil", f1: "489º lugar",
+    sb: {"etapa": 6, "nota": "12,88% de penetração, meta 14,7%", "pen": 12.88, "meta": 14.7, "falta": ""}, lub: {"meta": 1223, "dez": 1471, "obs": "sem compra desde 09/12"},
+    sug: "Corrigir os 16 itens de Imagem da visita de 25/07 e pedir o Rescore. Atenção ao combustível, em 100,28% da meta: abaixo de 100% saem 100 pontos." },
+  { id: "df1", nome: "Du Figueiredo 1", curto: "Du Fig. 1", cs: "Du Figueiredo I", codigo: "0001040248", perfil: "Rodovia", grupo: true,
+    pontos: [100, 0, 0, 0, 150, 50, 0, 0], ating: {"comb": "123,5% da meta", "vp": "mix 0,77%, meta 23%", "sb": "0%, meta 10%", "lub": "59% da meta", "trein": "7 de 7 pessoas", "mot": "100% distribuído"},
+    vdc: "Sem nota ainda: as avaliações vêm do app Shell Box", imagem: "Sem visita", f1: "101º lugar",
+    sb: {"etapa": 5, "nota": "0% de penetração, meta 10%; instalação; aguardando POS e plaquinhas", "pen": 0, "meta": 10, "falta": "instalação; aguardando POS e plaquinhas"}, lub: {"meta": 653, "dez": 740, "obs": "sem compra desde 30/11"},
+    sug: "Concluir a instalação do Shell Box, um dos dois postos ainda sem venda no app, e comprar 653 litros de lubrificante." },
+  { id: "sta", nome: "Stampalle", curto: "Stampalle", cs: "Stampalle", codigo: "0001057509", perfil: "Rodovia", grupo: true,
+    pontos: [100, 0, 0, 0, 150, 50, 0, 0], ating: {"comb": "107,3% da meta", "vp": "mix 0%, meta 23%", "sb": "0,01%, meta 10%", "lub": "75,6% da meta", "trein": "7 de 7 pessoas", "mot": "100% distribuído"},
+    vdc: "Sem nota ainda: as avaliações vêm do app Shell Box", imagem: "Reprovado, Rescore fácil", f1: "188º lugar",
+    sb: {"etapa": 6, "nota": "0,01% de penetração, meta 10%", "pen": 0.01, "meta": 10, "falta": ""}, lub: {"meta": 389, "dez": 476, "obs": "sem compra desde 30/11"},
+    sug: "Imagem é o ganho mais rápido da rede: só falta o forro (limpeza), com Rescore fácil, e vale 200 pontos." },
+  { id: "s29", nome: "São Roque 29", curto: "S. R. 29", cs: "São Roque 29", codigo: "0001052938", perfil: "Cidade", grupo: true,
+    pontos: [100, 0, 0, 0, 150, 0, 0, 0], ating: {"comb": "103% da meta", "vp": "mix 0%, meta 23%", "sb": "4,76%, meta 10%", "lub": "59,6% da meta", "trein": "17 de 10 pessoas", "mot": "14,41% distribuído", "at": "nota 3,9, meta 4,8"},
+    vdc: "Nota 3,9, meta 4,8: 0 de 50", imagem: "Reprovado, Rescore difícil", f1: "498º lugar",
+    sb: {"etapa": 6, "nota": "4,76% de penetração, meta 10%", "pen": 4.76, "meta": 10, "falta": ""}, lub: {"meta": 751, "dez": 851, "obs": "sem compra desde 30/11"},
+    sug: "Terminar a Imagem: 2 dos 4 itens já foram corrigidos, faltam os adesivos e o Rescore. Depois os motivacionais, em 14,41%." },
+  { id: "com", nome: "Comodoro", curto: "Comodoro", cs: "Comodoro", codigo: "0001099993", perfil: "Cidade", grupo: true,
+    pontos: [0, 0, 0, 100, 150, 0, 0, 0], ating: {"comb": "82,1% da meta", "vp": "mix 14,34%, meta 24,06%", "sb": "0%, meta 10%", "lub": "230,2% da meta", "trein": "9 de 8 pessoas", "mot": "1,65% distribuído"},
+    vdc: "Sem nota ainda: as avaliações vêm do app Shell Box", imagem: "Sem visita", f1: "867º lugar",
+    sb: {"etapa": 1, "nota": "0% de penetração, meta 10%; documentação em análise", "pen": 0, "meta": 10, "falta": "documentação em análise"}, lub: {"meta": 0, "dez": 0, "obs": "230,2% da meta"},
+    sug: "Distribuir os motivacionais: só 1,65% saiu, e eles pontuam a partir de 90%. O Shell Box ainda não tem venda." }
 ];
 const REDE = { id: "rede", nome: "Rede" };
+POSTOS.sort((a, b) => b.pontos.reduce((s, v) => s + v, 0) - a.pontos.reduce((s, v) => s + v, 0));
+/* média do grupo: só os postos da Minha Rede */
+const DO_GRUPO = POSTOS.filter(p => p.grupo);
+const GRUPO = { soma: DO_GRUPO.reduce((s, p) => s + p.pontos.reduce((x, v) => x + v, 0), 0), postos: DO_GRUPO.length, minimo: 650 };
+GRUPO.media = GRUPO.soma / GRUPO.postos;
 const TODOS_POSTOS = [...POSTOS, REDE];
 const nomePosto = id => TODOS_POSTOS.find(p => p.id === id).nome;
 
@@ -695,11 +799,11 @@ const ACOES = [
   { id: 1,  linha: 3,  posto: "sp",   frente: "vdc", comp: 7, resp: ["Eliene"],
     texto: "Aumentar em 26 as avaliações positivas no Voz do Cliente",
     original: "Aumentar  26 avaliação positiva no \" voz do cliente\"",
-    ctx: "Nota 4,6 vale 25 dos 50 pontos de Atendimento; a meta de 4,8 vale os 50." },
+    ctx: "Nota 4,7 vale 25 dos 50 pontos de Atendimento; a meta de 4,8 vale os 50. Falta um décimo." },
   { id: 2,  linha: 5,  posto: "cam",  frente: "sb",  comp: 2, resp: ["Eliene"],
     texto: "Ativar o Shell Box com meta diária de 10.000",
     original: "ATIVAR SHEL BOX C/ META DIARIA DE 10.000/D",
-    ctx: "Adesão na etapa 5: o kit foi retirado em 10/11 e falta a instalação. Shell Box está em 0 de 150." },
+    ctx: "O posto já tem venda no app: 0,49% de penetração em 13/12, para uma meta de 10%. Shell Box está em 0 de 150." },
   { id: 3,  linha: 6,  posto: "cam",  frente: "sb",  comp: 2, resp: ["Denis"],
     texto: "Reduzir a meta do posto com base no mês de ativação",
     original: "REDUZIR META DO CAMINHONEIRO, BASEADO NO MES DE ATIVAÇÃO.",
@@ -707,60 +811,48 @@ const ACOES = [
   { id: 4,  linha: 7,  posto: "cam",  frente: "vdc", comp: 7, resp: ["Eliene"],
     texto: "Aumentar em 20 as avaliações no Voz do Cliente",
     original: "AUMENTAR 20 AVALIAÇÕES NO \" VOZ DO CLIENTE\"",
-    ctx: "O posto não tem nota: as avaliações vêm do app Shell Box, que ainda não opera ali. Depende da ação de ativar o Shell Box." },
+    ctx: "O posto ainda não tem nota. As avaliações vêm do app Shell Box, que já registra venda ali: dá para pedir avaliação a quem abastece por ele." },
   { id: 5,  linha: 9,  posto: "df2",  frente: "sb",  comp: 2, resp: ["Eliene"],
     texto: "Ativar o Shell Box com meta de 3 mil por dia",
     original: "ATIVAR SHELL BOX C/ META DE 3K/DIA",
-    ctx: "Shell Box já está ativo, mas com penetração abaixo de 5% (09/12), longe da meta. Está em 0 de 150." },
+    ctx: "Shell Box já está ativo, com 3,73% de penetração em 13/12, para uma meta de 13%. Está em 0 de 150." },
   { id: 6,  linha: 10, posto: "df2",  frente: "vp",  comp: 1, resp: ["Cayo"],
     texto: "Virar 100% V-Power",
     original: "VIRAR 100% V- POWER",
-    ctx: "V-Power dá 200 pontos com 100% da meta e 0 abaixo disso. Hoje está em 0 de 200." },
+    ctx: "V-Power dá 200 pontos com 100% da meta e 0 abaixo disso. O mix está em 5,25%, para uma meta de 23%." },
   { id: 7,  linha: 12, posto: "pp",   frente: "sb",  comp: 2, resp: ["Pedro"],
     texto: "Ativar o Shell Box: parte financeira",
     original: "ATIVAR SHELL BOX - PARTE FINANCEIRA",
-    ctx: "Adesão parada na etapa 2 (documentação): a Shell pediu o Estatuto Social, com prazo de 08/11 vencido." },
+    ctx: "O CS Online de 13/12 já mostra venda no Shell Box deste posto (0,1% de penetração), sinal de que a adesão andou. Vale confirmar e, se estiver resolvido, marcar a ação." },
   { id: 8,  linha: 13, posto: "pp",   frente: "sb",  comp: 2, resp: ["Eliene"],
     texto: "Ativar o Shell Box com meta diária de 3 mil",
     original: "ATIVAR SHELL BOX C/ META DIARIA DE 3K/DIA",
-    ctx: "Depende da adesão financeira andar. Shell Box está em 0 de 150." },
+    ctx: "Já há venda no app, mas só 0,1% de penetração, para uma meta de 10%. Shell Box está em 0 de 150." },
   { id: 9,  linha: 14, posto: "pp",   frente: "vp",  comp: 1, resp: ["Cayo"],
     texto: "Bater a meta de mix de V-Power",
     original: "BATER META DE MIX DE V-POWER",
-    ctx: "Mix de V-Power zerado no CS Online (09/12): 0 de 200. Vale tudo ou nada a partir de 100% da meta." },
+    ctx: "Mix de V-Power zerado no CS Online (13/12): 0 de 200. Vale tudo ou nada a partir de 100% da meta." },
   { id: 10, linha: 16, posto: "rede", frente: "sb",  comp: 2, resp: ["Denis", "Guilherme"], alcance: "indireto",
     texto: "Analisar a meta de Shell Box para pedir redução",
     original: "ANALISAR META DE SHELL BOX DE P/ SOLICITAR REDUÇÃO",
-    ctx: "Vale para a rede inteira. Primavera do Leste caiu de 24,2% para 23,8% de penetração (meta 25,4%) e perdeu os 50 pontos de Shell Box em 09/12: uma meta menor pode devolver os pontos." },
+    ctx: "Vale para a rede inteira. Os mais perto da meta sem bater são Primavera do Leste (23,86% de 25,4%) e SOF Norte (12,88% de 14,7%): uma meta menor traria pontos primeiro nesses dois." },
   { id: 11, linha: 17, posto: "rede", frente: "lub", comp: 3, resp: ["Denis", "Guilherme"], alcance: "todos", prazo: "2026-12-15",
     texto: "Enviar o volume de lubrificante até 15/12 (70%)",
     original: "ENVIAR VOLUME DE LUBRIFICANTE ATÉ DIA 15/12  - 70%",
-    ctx: "São Paulo e Primavera do Leste já fecharam a meta de hoje; Primavera também fechou o pré-requisito de dezembro e São Paulo está a 312 litros dele. Nos outros quatro postos, sem compra lançada desde 30/11, faltam 1.706 litros para a meta de hoje e 2.553 litros para o pré-requisito até 31/12 (CS Online, 09/12)." },
+    ctx: "5 postos já fecharam a meta de hoje: São Paulo, Primavera do Leste, Cerradão, São Bernardo e Comodoro. Nos outros 9 faltam 5.108 litros. Para o pré-requisito de 31/12 (70% da meta do ano) faltam 6.727 litros em 10 postos. Nenhum posto teve compra nova entre 09/12 e 13/12, e São Paulo está só 78 litros acima da meta de hoje." },
   { id: 12, linha: 18, posto: "rede", frente: "img", comp: 6, resp: ["Pedro"], alcance: "todos",
     texto: "Padronizar a imagem Shell pelos critérios da avaliação de Imagem",
     original: "PADRONIZAR IMAGEM SHELL BASEADO NOS CRITERIOS DA IMAGEM",
-    ctx: "São Paulo e Pedra Preta seguem sem visita de Imagem (09/12), com 200 pontos em jogo em cada. Um único item NÃO OK reprova o pilar inteiro." },
+    ctx: "Em 13/12: 3 postos aprovados, 6 sem visita e 5 reprovados. O mais perto é Stampalle, que só precisa do forro e tem Rescore fácil. Um único item NÃO OK reprova o pilar inteiro." },
   { id: 13, linha: 20, posto: "pri",  frente: "vdc", comp: 7, resp: ["Eliene"],
     texto: "Aumentar as avaliações nota 5 no Voz do Cliente",
     original: "AUMENTAR AVALIAÇÃO NOTA 5 NO \" VOZ DO CLIENTE\" ",
-    ctx: "Nota 4,5 não pontua; 4,6 já vale 25 e 4,8 vale 50. A meta do posto aparece vazia no CS Online." },
+    ctx: "Nota 4,5 não pontua; 4,6 já vale 25 e 4,8 vale 50." },
   { id: 14, linha: 22, posto: "esp",  frente: "img", comp: 6, resp: ["Denis"],
     texto: "Recorrer do resultado negativo de Imagem",
     original: "RECORRER AO RESULTADO DE IMAGEM NEGATIVA DO POSTO ",
-    ctx: "No CS Online de 09/12 a visita aparece como inválida. Imagem vale 200 pontos; o rescore é pedido por chamado, com foto no mesmo ângulo do item reprovado." }
+    ctx: "Em 13/12 a visita continua como inválida, sem data, sem itens e sem botão de Rescore: o caminho é por chamado. Há um chamado de dúvidas do programa aberto, com prazo em 18/12." }
 ];
-
-const NOTAS_FORA = {
-  "sp:5":  "0 de 50: pede 90% ou mais dos motivacionais distribuídos.",
-  "df2:7": "Nota 4,7; os 50 pontos pedem 4,8.",
-  "pp:7":  "Sem nota: as avaliações dependem do Shell Box operando.",
-  "pri:0": "Combustíveis zerado no posto.",
-  "pri:1": "Em 78% da meta; faltam 209 mil litros (09/12).",
-  "pri:2": "Caiu de 24,2% para 23,8% de penetração (meta 25,4%) e perdeu os 50 pontos em 09/12. A análise da meta pela Rede (ação 10) pode ajudar.",
-  "esp:1": "V-Power só pontua com 100% da meta.",
-  "esp:2": "Adesão parada na etapa 3 (aceite de termos).",
-  "esp:7": "Sem nota: as avaliações dependem do Shell Box operando."
-};
 
 /* ---------- Cobertura do plano: quais ações mexem em cada componente ---------- */
 const cobre = {};
@@ -788,8 +880,10 @@ POSTOS.forEach(p => {
   resumo[p.id] = { hoje, plano, fora };
 });
 const TOT = POSTOS.reduce((t, p) => ({ hoje: t.hoje + resumo[p.id].hoje, plano: t.plano + resumo[p.id].plano, fora: t.fora + resumo[p.id].fora }), { hoje: 0, plano: 0, fora: 0 });
-const mediaComPlano = (GRUPO.soma + TOT.plano) / GRUPO.postos;
-const mediaComTudo = (GRUPO.soma + TOT.plano + TOT.fora) / GRUPO.postos;
+const somaGrupo = campo => DO_GRUPO.reduce((s, p) => s + resumo[p.id][campo], 0);
+const mediaComPlano = (GRUPO.soma + somaGrupo("plano")) / GRUPO.postos;
+const comAcaoPropria = POSTOS.filter(p => ACOES.some(a => a.posto === p.id));
+const acoesRede = ACOES.filter(a => a.posto === "rede").length;
 
 /* ---------- Formatação ---------- */
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
@@ -1037,7 +1131,7 @@ async function preencherNomes() {
   } catch (e) {}
 }
 const filtro = { posto: "", resp: "", frente: "", status: "todas" };
-let postoSel = "pp";
+let postoSel = POSTOS[0].id;
 const abertas = new Set();
 
 /* ---------- Visor de sete segmentos ---------- */
@@ -1070,9 +1164,10 @@ function pintarVisores(animar) {
   const dias = diasAte(PRAZO_LUB);
   const alvoD = Math.max(dias, 0);
   document.getElementById("visor-prazo").classList.toggle("alerta", dias <= 5);
+  document.getElementById("v-dias-rot").textContent = dias === 1 ? "dia" : "dias";
   if (dias < 0) document.querySelector("#visor-prazo small").textContent = "Prazo do lubrificante vencido";
   document.getElementById("bomba-sr").textContent =
-    `${alvoF} de 14 ações realizadas. ${dias >= 0 ? dias + " dias até 15/12." : "Prazo de 15/12 vencido."} Média do grupo ${nf2.format(GRUPO.media)} pontos.`;
+    `${alvoF} de 14 ações realizadas. ${dias >= 0 ? dias + (dias === 1 ? " dia" : " dias") + " até 15/12." : "Prazo de 15/12 vencido."} Média do grupo ${nf2.format(GRUPO.media)} pontos.`;
   const desenhar = k => {
     elFeitas.innerHTML = seg7(String(Math.round(alvoF * k)).padStart(2, " "));
     elDias.innerHTML = seg7(String(Math.round(alvoD * k)).padStart(2, "0"));
@@ -1091,15 +1186,17 @@ function pintarFeitas() {
 }
 
 /* ---------- Abertura e história ---------- */
+const passaMinimo = mediaComPlano >= GRUPO.minimo;
 document.getElementById("lead").innerHTML =
-  `<strong>14 ações em 6 postos e na Rede</strong>, com 5 responsáveis. Se cada ação levar seu componente ao teto, a média do grupo vai de ${nf2.format(GRUPO.media)} para cerca de ${n(mediaComPlano)} pontos. Ainda faltariam ${n(GRUPO.minimo - mediaComPlano)} pontos de média para os 650 do ranking.`;
+  `<strong>Os ${POSTOS.length} postos Shell da rede num painel só.</strong> São ${ACOES.length} ações: ${ACOES.length - acoesRede} em ${comAcaoPropria.length} postos e ${acoesRede} da Rede, que valem para todos. Se cada uma levar seu componente ao teto, a média do grupo vai de ${nf2.format(GRUPO.media)} para cerca de ${n(mediaComPlano)} pontos` +
+  (passaMinimo ? `, acima dos ${GRUPO.minimo} do ranking.` : `. Ainda faltariam ${n(GRUPO.minimo - mediaComPlano)} para os ${GRUPO.minimo} do ranking.`);
 
 const maior = POSTOS.reduce((m, p) => resumo[p.id].plano > resumo[m.id].plano ? p : m, POSTOS[0]);
 const PASSOS = [
-  [`Seis postos, ${n(TOT.hoje)} pontos hoje`, "Cada coluna é um posto do plano. A parte amarela é a pontuação no CS Online, numa escala de 0 a 1.000."],
-  [`Mais ${n(TOT.plano)} pontos em jogo no plano`, `As listras sobem quando as 14 ações levam cada componente ao teto. ${maior.nome} é quem mais ganha: ${n(resumo[maior.id].plano)} pontos.`],
+  [`${POSTOS.length} postos, ${n(TOT.hoje)} pontos hoje`, `Cada coluna é um posto Shell da rede. A parte amarela é a pontuação no CS Online, de 0 a 1.000. ${POSTOS[0].nome} lidera com ${n(resumo[POSTOS[0].id].hoje)}.`],
+  [`Mais ${n(TOT.plano)} pontos em jogo no plano`, `As listras sobem quando as ações levam cada componente ao teto. ${maior.nome} é quem mais ganha: ${n(resumo[maior.id].plano)} pontos.`],
   [`${n(TOT.fora)} pontos sem ação`, "O vidro escuro é o que nenhuma ação ataca. A faixa vermelha marca os 650 pontos, mínimo do ranking."],
-  [`Média do grupo: de ${nf2.format(GRUPO.media)} para cerca de ${n(mediaComPlano)}`, `Ainda faltariam ${n(GRUPO.minimo - mediaComPlano)} pontos de média. Os outros 7 postos do grupo também precisam entrar na conta.`]
+  [`Média do grupo: de ${nf2.format(GRUPO.media)} para cerca de ${n(mediaComPlano)}`, (passaMinimo ? "Isso passa dos 650, mas só com tudo no teto: lubrificante fechado e Imagem aprovada em todos os postos." : `Ainda faltariam ${n(GRUPO.minimo - mediaComPlano)} pontos de média.`) + " O ranking também pede 90% de capilaridade da Oferta Integrada, hoje em 57%."]
 ];
 document.getElementById("passos").innerHTML = PASSOS.map(([t, x], i) =>
   `<li class="passo"><span class="passo-n">${i + 1} de 4</span><p class="passo-titulo">${t}</p><p class="passo-texto">${x}</p>${i === 3 ? `<p class="dica-clique">Clique numa coluna para abrir o posto.</p>` : ""}</li>`).join("");
@@ -1127,14 +1224,14 @@ function pintarPontos() {
 }
 elLinhas.addEventListener("click", e => {
   const b = e.target.closest(".pl-row"); if (!b) return;
-  postoSel = b.dataset.posto; pintarPontos(); pintarDetalhe(); avisarDetalhe();
+  abrirPosto(b.dataset.posto);
 });
 document.getElementById("eixo").innerHTML =
   [0, 250, 500, 650, 750, 1000].map(v => `<span class="${v === 650 ? "m650" : ""}" style="left:${v / 10}%">${n(v)}</span>`).join("");
 document.getElementById("totais").innerHTML = `
-  <div><div class="cifra" data-valor="${TOT.hoje}">${n(TOT.hoje)}</div><div class="cifra-rot">pontos hoje nos 6 postos do plano, de 6.000 possíveis</div></div>
+  <div><div class="cifra" data-valor="${TOT.hoje}">${n(TOT.hoje)}</div><div class="cifra-rot">pontos hoje nos ${POSTOS.length} postos, de ${n(POSTOS.length * 1000)} possíveis</div></div>
   <div><div class="cifra" data-valor="${TOT.plano}">${n(TOT.plano)}</div><div class="cifra-rot">em jogo nas ações do plano, ${Math.round(TOT.plano / (TOT.plano + TOT.fora) * 100)}% do que falta</div></div>
-  <div><div class="cifra" data-valor="${TOT.fora}">${n(TOT.fora)}</div><div class="cifra-rot">sem ação no plano, listados no fim da página</div></div>`;
+  <div><div class="cifra" data-valor="${TOT.fora}">${n(TOT.fora)}</div><div class="cifra-rot">sem ação no plano, por posto no fim da página</div></div>`;
 
 const btnTabela = document.getElementById("btn-tabela");
 const elTabela = document.getElementById("tabela-pontos");
@@ -1166,7 +1263,7 @@ function pintarDetalhe() {
     const cab = c.pilar !== pilar ? `<div class="pilar-rot">${c.pilar}</div>` : "";
     pilar = c.pilar;
     return `${cab}<div class="comp" data-dica="${esc(dica)}" tabindex="0" aria-label="${esc(dica)}">
-      <span>${c.nome}</span>
+      <span>${c.nome}${p.ating[c.k] ? `<small>${esc(p.ating[c.k])}</small>` : ""}</span>
       <span class="comp-pista"><span class="comp-trilho" style="width:${c.max / 2}%">${partes.join("")}</span></span>
       <span class="comp-val"><b>${v}</b> de ${c.max}</span>
     </div>`;
@@ -1183,14 +1280,36 @@ function pintarDetalhe() {
         <li><span>No CS Online</span><span>${esc(p.cs)}, código ${p.codigo}</span></li>
         <li><span>Voz do Cliente</span><span>${esc(p.vdc)}</span></li>
         <li><span>Imagem</span><span>${esc(p.imagem)}</span></li>
-        <li><span>Shell Box</span><span>Etapa ${p.sb.etapa} de 6, ${ETAPAS_SB[p.sb.etapa - 1].toLowerCase()}. ${esc(p.sb.nota)}</span></li>
-        <li><span>Lubrificantes</span><span>${p.lub.meta ? n(p.lub.meta) + " L fecham a meta de hoje" : "Meta de hoje fechada"}; ${p.lub.dez == null ? "pré-requisito até 31/12 sem dado novo" : p.lub.dez === 0 ? "pré-requisito de dezembro fechado" : n(p.lub.dez) + " L até 31/12"} (09/12)${p.lub.obs ? ` (${esc(p.lub.obs)})` : ""}</span></li>
-        <li><span>Desafio Fórmula 1</span><span>${p.f1}º lugar (29/11)</span></li>
+        <li><span>Shell Box</span><span>${esc(p.sb.nota)}</span></li>
+        <li><span>Lubrificantes</span><span>${p.lub.meta ? n(p.lub.meta) + " L fecham a meta de hoje" : "Meta de hoje fechada"}; ${p.lub.dez == null ? "pré-requisito até 31/12 sem dado novo" : p.lub.dez === 0 ? "pré-requisito de dezembro fechado" : n(p.lub.dez) + " L até 31/12"} (${LEITURA}${p.lub.obs ? `; ${esc(p.lub.obs)}` : ""})</span></li>
+        <li><span>Desafio Fórmula 1</span><span>${p.f1}</span></li>
       </ul>
       <ul class="acoes-mini">${minhas.map(a => `<li><span class="bolinha" style="background:${FRENTES[a.frente].cor};margin-top:7px"></span><span>${a.posto === "rede" ? "Rede: " : ""}${esc(a.texto)} <span style="color:var(--nevoa)">(${listaNomes(a.resp)}${feitas[a.id] ? ", realizada" : ""})</span></span></li>`).join("")}</ul>
+      ${p.sug ? `<p class="sugestao"><strong>Sugestão, ainda fora do plano:</strong> ${esc(p.sug)}</p>` : ""}
     </div>`;
 }
 const avisarDetalhe = () => window.dispatchEvent(new CustomEvent("pes:detalhe"));
+
+/* ---------- Raio-X: cada posto em cada componente ---------- */
+const elRaio = document.getElementById("raio");
+const CURTO_COMP = { comb: "Comb.", vp: "V-Pow.", sb: "S. Box", lub: "Lubrif.", trein: "Trein.", mot: "Motiv.", img: "Imag.", at: "Voz" };
+function pintarRaio() {
+  const cab = `<div class="rx-cab"></div>` + COMPS.map(c => `<div class="rx-cab" title="${c.nome}"><span class="longo">${c.nome}</span><span class="curto" aria-hidden="true">${CURTO_COMP[c.k]}</span><small>${c.max}</small></div>`).join("") + `<div class="rx-cab rx-tot">Total</div>`;
+  const linhas = POSTOS.map(p => `<button class="rx-posto${postoSel === p.id ? " is-sel" : ""}" data-posto="${p.id}" aria-label="Abrir ${esc(p.nome)}"><span class="longo">${esc(p.nome)}</span><span class="curto" aria-hidden="true">${esc(p.curto)}</span></button>` +
+    COMPS.map((c, i) => {
+      const v = p.pontos[i], cheio = v >= c.max, ids = cobre[p.id][i];
+      const cls = cheio ? "cheio" : v ? "parcial" : ids ? "plano" : "fora";
+      const dica = `${p.nome}, ${c.nome}: ${v} de ${c.max}${p.ating[c.k] ? " (" + p.ating[c.k] + ")" : ""}. ${cheio ? "Completo" : ids ? "Coberto pela ação " + listaNomes(ids.map(String)) : "Sem ação no plano"}`;
+      return `<div class="rx ${cls}${!cheio && v && ids ? " tem-plano" : ""}" data-dica="${esc(dica)}">${v}</div>`;
+    }).join("") + `<div class="rx-tot"><b>${n(resumo[p.id].hoje)}</b></div>`).join("");
+  const pe = `<div class="rx-pe">Postos cheios</div>` + COMPS.map((c, i) => `<div class="rx-pe">${POSTOS.filter(p => p.pontos[i] >= c.max).length}<small> de ${POSTOS.length}</small></div>`).join("") + `<div class="rx-pe rx-tot">${n(TOT.hoje)}</div>`;
+  elRaio.innerHTML = cab + linhas + pe;
+}
+function abrirPosto(id) { postoSel = id; pintarPontos(); pintarRaio(); pintarDetalhe(); avisarDetalhe(); }
+elRaio.addEventListener("click", e => {
+  const b = e.target.closest(".rx-posto"); if (!b) return;
+  abrirPosto(b.dataset.posto); rolarPara("#detalhe");
+});
 
 /* ---------- Matriz posto x frente ---------- */
 const elMatriz = document.getElementById("matriz");
@@ -1200,7 +1319,12 @@ function pintarMatriz() {
     h += `<div class="mz-posto">${esc(p.nome)}</div>`;
     ORDEM_FRENTES.forEach(f => {
       const as = ACOES.filter(a => a.posto === p.id && a.frente === f);
-      if (!as.length) { h += `<div class="mz-cel mz-vazio" aria-hidden="true"></div>`; return; }
+      if (!as.length) {
+        const daRede = p.id !== "rede" && ACOES.find(a => a.posto === "rede" && a.frente === f && atrib[a.id].postos.includes(p.id));
+        h += daRede ? `<div class="mz-cel mz-rede" style="color:${FRENTES[f].cor}" data-dica="${esc(p.nome)}, ${FRENTES[f].nome}: coberto pela ação ${daRede.id} da Rede"><span class="quad"></span></div>`
+                    : `<div class="mz-cel mz-vazio" aria-hidden="true"></div>`;
+        return;
+      }
       const fe = as.filter(a => feitas[a.id]).length;
       const ativo = filtro.posto === p.id && filtro.frente === f;
       h += `<button class="mz-cel${ativo ? " ativo" : ""}" data-posto="${p.id}" data-frente="${f}" style="color:${FRENTES[f].cor}"
@@ -1249,7 +1373,7 @@ const fPosto = document.getElementById("f-posto");
 const fResp = document.getElementById("f-resp");
 const fFrente = document.getElementById("f-frente");
 const fStatus = document.getElementById("f-status");
-fPosto.innerHTML = `<option value="">Todos</option>` + TODOS_POSTOS.map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join("");
+fPosto.innerHTML = `<option value="">Todos</option>` + [...POSTOS].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")).concat(REDE).map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join("");
 fResp.innerHTML = `<option value="">Todos</option>` + PESSOAS.map(p => `<option>${p}</option>`).join("");
 fFrente.innerHTML = ORDEM_FRENTES.map(f => `<button class="chip" data-frente="${f}" aria-pressed="false"><span class="bolinha" style="background:${FRENTES[f].cor}"></span>${FRENTES[f].nome}</button>`).join("");
 fStatus.innerHTML = [["todas", "Todas"], ["pendentes", "Pendentes"], ["feitas", "Realizadas"]].map(([v, t]) => `<button class="chip" data-status="${v}" aria-pressed="false">${t}</button>`).join("");
@@ -1284,7 +1408,8 @@ function textoPontos(a) {
   return { v: "–", s: dono && dono !== a.id ? `já na ação ${dono}` : "componente cheio" };
 }
 function passa(a) {
-  if (filtro.posto && a.posto !== filtro.posto) return false;
+  /* filtrar por posto traz também as ações da Rede que valem para ele */
+  if (filtro.posto && a.posto !== filtro.posto && !(a.posto === "rede" && atrib[a.id].postos.includes(filtro.posto))) return false;
   if (filtro.resp && !a.resp.includes(filtro.resp)) return false;
   if (filtro.frente && a.frente !== filtro.frente) return false;
   if (filtro.status === "feitas" && !feitas[a.id]) return false;
@@ -1398,8 +1523,8 @@ btnDesmarcar.addEventListener("click", () => {
   const prazo = d > 1 ? "faltam " + d + " dias" : d === 1 ? "falta 1 dia" : d === 0 ? "é hoje" : "prazo vencido";
   document.getElementById("lub-desc").textContent =
     `A ação da Rede pede o envio até 15/12 (${prazo}). ` +
-    (fechados.length ? `${listaNomes(fechados.map(p => p.nome))} ${fechados.length > 1 ? "já fecharam" : "já fechou"} a meta de hoje. Nos outros ${abertos.length}, ` : "Nos seis postos, ") +
-    `fechar a meta vale até ${n(atrib[11].pts)} pontos${abertos.length && abertos.every(p => /sem compra/.test(p.lub.obs || "")) ? ", e nenhum deles teve compra lançada desde 30/11" : ""}. Litros do CS Online de 09/12.`;
+    (fechados.length ? `${listaNomes(fechados.map(p => p.nome))} ${fechados.length > 1 ? "já fecharam" : "já fechou"} a meta de hoje. Nos outros ${abertos.length}, ` : `Nos ${POSTOS.length} postos, `) +
+    `fechar a meta vale até ${n(atrib[11].pts)} pontos. Litros do CS Online de ${LEITURA}.`;
   const max = Math.max(1, ...POSTOS.map(p => p.lub.dez || 0));
   const ord = [...POSTOS].sort((a, b) => (b.lub.dez ?? -1) - (a.lub.dez ?? -1));
   const txtMeta = p => p.lub.meta ? n(p.lub.meta) + " L" : "Fechada";
@@ -1411,29 +1536,39 @@ btnDesmarcar.addEventListener("click", () => {
       <span class="lub-pista"><span class="lub-dez" style="width:${(p.lub.dez || 0) / max * 100}%"></span><span class="lub-meta" style="width:${(p.lub.meta || 0) / max * 100}%"></span></span>
       <span class="num">${txtMeta(p)}</span><span class="num${p.lub.dez === 0 ? " ok" : ""}">${txtDez(p)}</span>
     </div>`).join("") + `
-    <div class="lub-row soma"><span>Seis postos</span><span></span><span class="num">${n(somaMeta)} L</span><span class="num">${n(somaDez)} L</span></div>`;
+    <div class="lub-row soma"><span>${POSTOS.length} postos</span><span></span><span class="num">${n(somaMeta)} L</span><span class="num">${n(somaDez)} L</span></div>`;
 })();
 
 /* ---------- Shell Box ---------- */
-document.getElementById("trilha").innerHTML = `<span class="trilha-linha" aria-hidden="true"></span>` + ETAPAS_SB.map((nome, i) => {
-  const ps = POSTOS.filter(p => p.sb.etapa === i + 1);
-  return `<div class="etapa${ps.length ? " tem" : ""}">
-    <span class="etapa-no"></span>
-    <div class="etapa-nome"><b>Etapa ${i + 1}</b>${nome}</div>
-    <div class="etapa-postos">${ps.map(p => `<div class="sbposto">${esc(p.nome)}<small>${esc(p.sb.nota)}</small></div>`).join("")}</div>
-  </div>`;
-}).join("");
+(() => {
+  const TETO = 1.65; /* a pista vai até 165% da meta; a marca fica nos 100% */
+  const vende = POSTOS.filter(p => p.sb.pen > 0), bateu = POSTOS.filter(p => p.pontos[2] >= COMPS[2].max);
+  document.getElementById("sb-desc").textContent =
+    `A frente com mais ações no plano (${ACOES.filter(a => a.frente === "sb").length} de ${ACOES.length}). ${vende.length} dos ${POSTOS.length} postos já têm venda no app e ${bateu.length} batem a meta. Com 100% valem 150 pontos; perto de 95% já valem 50. CS Online de ${LEITURA}.`;
+  const pc = v => v.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%";
+  document.getElementById("sbox").innerHTML = [...POSTOS].sort((a, b) => b.sb.pen / b.sb.meta - a.sb.pen / a.sb.meta || b.sb.etapa - a.sb.etapa).map(p => {
+    const r = p.sb.pen / p.sb.meta, dicaSb = `${p.nome}: ${p.sb.nota}. ${p.pontos[2]} de ${COMPS[2].max} pontos`;
+    return `<div class="sb-row${r >= 1 ? " bateu" : ""}" data-dica="${esc(dicaSb)}" tabindex="0" aria-label="${esc(dicaSb)}">
+      <span>${esc(p.nome)}</span>
+      ${p.sb.pen > 0 ? `<span class="sb-pista"><span class="sb-barra" style="width:${Math.max(.8, Math.min(r, TETO) / TETO * 100)}%"></span><i style="left:${100 / TETO}%"></i></span>` : `<span class="sb-falta">Sem venda: ${esc(p.sb.falta)}</span>`}
+      <span class="num">${pc(p.sb.pen)}<small> de ${pc(p.sb.meta)}</small></span><span class="num">${p.pontos[2]}</span>
+    </div>`;
+  }).join("");
+})();
 
 /* ---------- Fora do plano ---------- */
+const semAcao = POSTOS.filter(p => !comAcaoPropria.includes(p));
 document.getElementById("fora-desc").textContent =
-  `Componentes com pontos faltando que nenhuma ação do plano ataca: ${n(TOT.fora)} pontos nos seis postos. Mesmo somando tudo isso ao plano, a média do grupo chegaria a cerca de ${n(mediaComTudo)}: os outros 7 postos do grupo também precisam entrar na conta para passar de 650.`;
-document.getElementById("fora").innerHTML = foraItens.sort((a, b) => b.gap - a.gap).map(f => `
-  <li class="fora-item">
-    <span>${esc(f.posto.nome)}</span>
-    <span class="fora-comp">${COMPS[f.comp].nome}, ${f.posto.pontos[f.comp]} de ${COMPS[f.comp].max}</span>
-    <span class="fora-obs">${esc(NOTAS_FORA[f.posto.id + ":" + f.comp] || "")}</span>
-    <span class="num" data-valor="${f.gap}">${n(f.gap)}</span>
-  </li>`).join("");
+  `${n(TOT.fora)} pontos que nenhuma ação do plano ataca. ${semAcao.length} postos ainda não têm ação própria: ${listaNomes(semAcao.map(p => p.nome).sort((a, b) => a.localeCompare(b, "pt-BR")))}. Ao lado de cada um vai um próximo passo sugerido, para vocês decidirem quem assume.`;
+document.getElementById("fora").innerHTML = POSTOS.filter(p => resumo[p.id].fora || p.sug).sort((a, b) => resumo[b.id].fora - resumo[a.id].fora).map(p => {
+  const itens = foraItens.filter(f => f.posto === p).sort((a, b) => b.gap - a.gap);
+  return `<li class="fora-item">
+    <span class="fora-nome">${esc(p.nome)}${semAcao.includes(p) ? "<small>sem ação própria</small>" : ""}</span>
+    <span class="fora-comp">${itens.length ? itens.map(f => `<span class="fora-chip">${COMPS[f.comp].nome} <b>${f.gap}</b></span>`).join("") : `<span class="fora-obs">Tudo coberto pelo plano</span>`}</span>
+    <span class="fora-obs">${esc(p.sug || "")}</span>
+    <span class="num" data-valor="${resumo[p.id].fora}">${n(resumo[p.id].fora)}</span>
+  </li>`;
+}).join("");
 
 /* ---------- Dica flutuante ---------- */
 const dica = document.getElementById("dica");
@@ -1468,6 +1603,7 @@ function avisar(t) {
 function pintarTudo() { pintarMatriz(); pintarResp(); pintarLista(); pintarDetalhe(); }
 sincronizarFiltros();
 pintarPontos();
+pintarRaio();
 pintarTudo();
 pintarEstadoSalvo();
 pintarVisores(false);
@@ -1476,7 +1612,7 @@ pintarVisores(false);
 window.PES = {
   POSTOS, resumo, TOT, GRUPO, n, nf2,
   pintarVisores,
-  selecionar(id) { postoSel = id; pintarPontos(); pintarDetalhe(); avisarDetalhe(); }
+  selecionar(id) { abrirPosto(id); }
 };
 
 /* ---------- Banco compartilhado (só quando a página está publicada no claude.ai) ---------- */
@@ -1690,9 +1826,14 @@ revelar("#s-pontos", () => {
   q("#totais .cifra").forEach((c, i) => gsap.delayedCall(.5 + i * .15, () => conta(c)));
 }, "top 70%");
 
+/* Raio-X: acende posto a posto, como o painel da bomba ligando */
+const POSTOS_N = PES.POSTOS.length;
+gsap.set("#raio .rx", { autoAlpha: 0, scale: .7 });
+revelar("#s-raio", () => gsap.to(q("#raio .rx"), { autoAlpha: 1, scale: 1, duration: .45, ease: "back.out(1.8)", stagger: { amount: 1.1, grid: [POSTOS_N, 8], from: "start" }, delay: .25 }), "top 75%");
+
 /* Matriz: as células aparecem em onda a partir do canto */
 gsap.set("#matriz .mz-cel", { autoAlpha: 0, scale: .6 });
-revelar("#s-mapa", () => gsap.to(q("#matriz .mz-cel"), { autoAlpha: 1, scale: 1, duration: .6, ease: "back.out(2)", stagger: { amount: .8, grid: [7, 5], from: "start" }, delay: .3 }), "top 72%");
+revelar("#s-mapa", () => gsap.to(q("#matriz .mz-cel"), { autoAlpha: 1, scale: 1, duration: .6, ease: "back.out(2)", stagger: { amount: .8, grid: [POSTOS_N + 1, 5], from: "start" }, delay: .3 }), "top 72%");
 
 /* Responsáveis: cada bloco é uma ação */
 gsap.set("#responsaveis .resp-barra span", { scaleX: 0 });
@@ -1710,13 +1851,12 @@ revelar("#acoes", () => {
 gsap.set("#lub .lub-pista span", { scaleX: 0 });
 revelar("#s-lub", () => gsap.to(q("#lub .lub-pista span"), { scaleX: 1, duration: 1, ease: "power3.inOut", stagger: .07, delay: .35 }), "top 72%");
 
-/* Shell Box: a linha avança com a rolagem e cada etapa acende */
-gsap.fromTo("#trilha .trilha-linha", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: "#s-sb", start: "top 70%", end: "bottom 60%", scrub: .6 } });
-gsap.set("#trilha .etapa-no", { scale: 0 });
-gsap.set("#trilha .sbposto", { autoAlpha: 0, x: 24 });
+/* Shell Box: as barras correm até a penetração de cada posto */
+gsap.set("#sbox .sb-barra", { scaleX: 0 });
+gsap.set("#sbox .sb-pista i", { scaleY: 0 });
 revelar("#s-sb", () => {
-  gsap.to(q("#trilha .etapa-no"), { scale: 1, duration: .6, ease: "back.out(3)", stagger: .14, delay: .3 });
-  gsap.to(q("#trilha .sbposto"), { autoAlpha: 1, x: 0, duration: .7, ease: "power3.out", stagger: .1, delay: .6 });
+  gsap.to(q("#sbox .sb-pista i"), { scaleY: 1, duration: .5, ease: "power2.out", stagger: .04, delay: .2 });
+  gsap.to(q("#sbox .sb-barra"), { scaleX: 1, duration: 1, ease: "power3.inOut", stagger: .06, delay: .35 });
 }, "top 72%");
 
 /* Fora do plano */
@@ -1799,7 +1939,7 @@ addEventListener("load", () => ScrollTrigger.refresh());
 
 <script type="module">
 /* =====================================================================
-   C. CENA 3D (Three.js): seis colunas de pontos sobre a pista à noite
+   C. CENA 3D (Three.js): uma coluna de pontos por posto sobre a pista à noite
    ===================================================================== */
 import * as THREE from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
@@ -1829,6 +1969,8 @@ renderer.toneMappingExposure = 1.05;
 
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0x0B1828, 16, 46);
+/* fundo pela cena, e não pela cor de limpeza: assim o brilho trata céu e pista do mesmo jeito, sem emenda no horizonte */
+scene.background = new THREE.Color(0x0B1828);
 const camera = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, .1, 140);
 
 /* ---------- Luzes: céu noturno + luz quente da cobertura ---------- */
@@ -1922,7 +2064,7 @@ const poca = (() => {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 })();
 
-/* ---------- As seis colunas ---------- */
+/* ---------- Uma coluna por posto ---------- */
 const torresGrupo = new THREE.Group(); mundo.add(torresGrupo);
 const torres = PES.POSTOS.map((p, i) => {
   const r = PES.resumo[p.id];
@@ -1952,8 +2094,7 @@ const torres = PES.POSTOS.map((p, i) => {
   /* rótulo HTML que acompanha a coluna */
   const el = document.createElement("div");
   el.className = "rot3d";
-  const CURTOS = { sp: "São Paulo", cam: "Caminhon.", df2: "Du Fig. 2", pp: "P. Preta", pri: "Primavera", esp: "Esplanada" };
-  el.innerHTML = `<b><i class="longo">${p.nome}</i><i class="curto">${CURTOS[p.id] || p.nome}</i></b><span>0</span>`;
+  el.innerHTML = `<b><i class="longo">${p.nome}</i><i class="curto">${p.curto}</i></b><span>0</span>`;
   document.getElementById("rotulos3d").appendChild(el);
 
   return { id: p.id, g, mHoje, topo, mPlano, mFora, luz, matHoje, matPlano, el, num: el.querySelector("span"),
@@ -2050,10 +2191,10 @@ const easeOut = t => 1 - Math.pow(1 - t, 3);
 const camAlvo = new THREE.Vector3(), camPos = new THREE.Vector3(), olhar = new THREE.Vector3();
 let primeiro = true;
 
-function projetar(el, x, y, z, visivel) {
+function projetar(el, x, y, z, visivel, margem = 0) {
   v3.set(x, y, z).project(camera);
   if (!visivel || v3.z > 1) { el.style.opacity = 0; return; }
-  const sx = (v3.x * .5 + .5) * innerWidth, sy = (-v3.y * .5 + .5) * innerHeight;
+  const sx = Math.min(Math.max((v3.x * .5 + .5) * innerWidth, margem), innerWidth - margem), sy = (-v3.y * .5 + .5) * innerHeight;
   el.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -100%)`;
 }
 
@@ -2070,7 +2211,8 @@ function quadro() {
 
   const t = reduzir ? 0 : relogio.getElapsedTime();
   const estreito = estreitoAgora();
-  const esp = estreito ? 1.2 : 2.1, larg = estreito ? .78 : 1;
+  /* muitas colunas: mais finas e mais juntas, para caber na tela */
+  const esp = estreito ? .53 : lerp(.71, .84, E.foco), larg = estreito ? .36 : .46;
 
   pisoMat.uniforms.uTempo.value = t;
   matP.uniforms.uTempo.value = t;
@@ -2089,12 +2231,12 @@ function quadro() {
   const n6 = torres.length;
   let minX = 1e9, maxX = -1e9;
   torres.forEach((tw, i) => {
-    const x = (i - (n6 - 1) / 2) * esp, z = -Math.abs(i - (n6 - 1) / 2) * .55;
+    const x = (i - (n6 - 1) / 2) * esp, z = -Math.abs(i - (n6 - 1) / 2) * .2;
     tw.g.position.set(x, 0, z);
     tw.g.scale.set(larg, 1, larg);
     minX = Math.min(minX, x); maxX = Math.max(maxX, x);
 
-    const cresc = easeOut(clamp01((E.hoje * 1.35 - i * .07)));
+    const cresc = easeOut(clamp01(E.hoje * 1.4 - i * .4 / (n6 - 1)));
     const hH = tw.hoje * H * cresc, pH = tw.plano * H * E.plano, fH = tw.fora * H * E.fora;
     tw.mHoje.scale.y = Math.max(hH, .0001);
     tw.topo.position.y = hH; tw.topo.visible = hH > .02;
@@ -2129,7 +2271,7 @@ function quadro() {
   /* câmera em órbita + paralaxe suave do ponteiro */
   ponteiro.sx += (ponteiro.x - ponteiro.sx) * .05;
   ponteiro.sy += (ponteiro.y - ponteiro.sy) * .05;
-  const theta = -.55 + E.orbita * .85 + ponteiro.sx * .1;
+  const theta = -.34 + E.orbita * .62 + ponteiro.sx * .1;
   /* a câmera recua e sobe conforme as colunas crescem, para enquadrar os 1.000 pontos e ver a faixa dos 650 de cima */
   const R = (estreito ? 31 : 16.5) + E.plano * 2.5 + E.altura * 3.5;
   const hc = 3.2 + E.altura * 7.6 + ponteiro.sy * .7 + amb * 1.5;
@@ -2146,15 +2288,18 @@ function quadro() {
   camera.updateMatrixWorld();
   /* no celular, os rótulos só aparecem na história (na abertura ficariam por cima do texto) */
   const opRot = E.rotulos * (1 - clamp01(amb * 2.5)) * (estreito ? clamp01((E.foco - .6) * 3) : 1);
-  torres.forEach(tw => {
+  torres.forEach((tw, i) => {
     tw.g.getWorldPosition(v3);
-    projetar(tw.el, v3.x, v3.y + tw.alto + .5, v3.z, opRot > .02);
+    /* nomes alternam de altura para não se encostar (no celular ficam na vertical) */
+    projetar(tw.el, v3.x, v3.y + tw.alto + (estreito ? .3 : i % 2 ? .95 : .3), v3.z, opRot > .02);
     if (opRot > .02) tw.el.style.opacity = opRot;
+    /* na abertura, só os números; os nomes entram com a história */
+    tw.el.firstChild.style.opacity = sobre === i ? 1 : clamp01((E.foco - .35) * 3);
   });
   const vis650 = E.p650 * (1 - clamp01(amb * 2.5));
   grupo650.getWorldPosition(v3);
-  /* rótulo na borda da frente da faixa, ao centro */
-  projetar(rot650, v3.x, v3.y + .15, v3.z + 2.1, vis650 > .02);
+  /* rótulo na ponta direita da faixa, fora das colunas (no celular, à frente e ao centro) */
+  projetar(rot650, v3.x + (estreito ? 0 : largura650 / 2 - 1.4), v3.y + .15, v3.z + (estreito ? 2.1 : 0), vis650 > .02, 90);
   if (vis650 > .02) rot650.style.opacity = vis650;
 
   if (composer && amb < .995) composer.render(); else renderer.render(scene, camera);
